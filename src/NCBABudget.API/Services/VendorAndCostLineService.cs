@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using NCBABudget.API.Data;
 using NCBABudget.API.DTOs;
 using NCBABudget.API.Models;
+using VendorServiceEntity = NCBABudget.API.Models.VendorService;
 
 namespace NCBABudget.API.Services;
 
@@ -133,7 +134,7 @@ public class VendorService : IVendorService
 
     public async Task<VendorServiceDto> CreateServiceAsync(int vendorId, CreateVendorServiceDto dto)
     {
-        var svc = new VendorService
+        var svc = new VendorServiceEntity
         {
             VendorId = vendorId,
             ServiceName = dto.ServiceName,
@@ -318,9 +319,9 @@ public class CostLineService : ICostLineService
         return true;
     }
 
-    public async Task<byte[]> ExportToExcelAsync(int cycleId)
+    public Task<byte[]> ExportToExcelAsync(int cycleId)
     {
-        // Placeholder returning byte array
-        return Array.Empty<byte>();
+        // Placeholder returning empty byte array
+        return Task.FromResult(Array.Empty<byte>());
     }
 }

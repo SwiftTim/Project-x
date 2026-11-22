@@ -67,7 +67,7 @@ public class DepartmentService : IDepartmentService
                 SuggestedVendor = p.SuggestedVendor,
                 CostEstimate = p.CostEstimate,
                 Currency = p.Currency,
-                Rationale = p.Rationale,
+                Rationale = p.Rationale ?? string.Empty,
                 Benefits = p.Benefits,
                 RoiEstimate = p.RoiEstimate,
                 ArchitecturePlacement = p.ArchitecturePlacement,

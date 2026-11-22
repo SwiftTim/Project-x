@@ -83,7 +83,7 @@ public class ScenariosController : ControllerBase
     public async Task<IActionResult> DecideAppeal(int cycleId, int scenarioId, int appealId, [FromBody] DecideAppealDto dto)
     {
         var userId = User.Identity?.Name ?? "HeadCommercialServices";
-        var success = await _scenarioService.DecideAppealAsync(cycleId, scenarioId, appealId, dto.Decision, dto.Notes, userId);
+        var success = await _scenarioService.DecideAppealAsync(cycleId, scenarioId, appealId, dto.Decision, dto.Notes ?? string.Empty, userId);
         return Ok(new { success });
     }
 
