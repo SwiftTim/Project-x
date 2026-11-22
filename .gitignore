@@ -1,0 +1,17 @@
+# Build outputs
+bin/
+obj/
+dist/
+node_modules/
+
+# IDE & OS
+.vscode/
+.idea/
+*.user
+*.suo
+.DS_Store
+Thumbs.db
+
+# Environment variables
+.env
+.env.local

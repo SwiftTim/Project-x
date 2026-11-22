@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 60" width="200" height="60">
+  <rect width="200" height="60" rx="8" fill="#002B54" />
+  <rect x="12" y="12" width="36" height="36" rx="6" fill="#E8B84B" />
+  <text x="30" y="38" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="bold" fill="#002B54" text-anchor="middle">N</text>
+  <text x="60" y="38" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="bold" fill="#FFFFFF">NCBA</text>
+  <text x="128" y="38" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="normal" fill="#E8B84B">BANK</text>
+</svg>
