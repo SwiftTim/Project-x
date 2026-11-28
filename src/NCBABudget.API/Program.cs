@@ -112,7 +112,8 @@ using (var scope = app.Services.CreateScope())
     {
         try
         {
-            var canConnect = await db.Database.CanConnectAsync();
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+            var canConnect = await db.Database.CanConnectAsync(cts.Token);
             if (!canConnect)
             {
                 logger.LogWarning(
