@@ -35,18 +35,21 @@ public class ApplicationDbContext : DbContext
         base.OnModelCreating(modelBuilder);
 
         // BudgetCycle
-        modelBuilder.Entity<BudgetCycle>(b =>
-        {
-            b.HasKey(e => e.Id);
-            b.Property(e => e.Name).HasMaxLength(150).IsRequired();
-            b.Property(e => e.DefaultCpiPct).HasPrecision(5, 2);
-            b.HasMany(e => e.Stages).WithOne(s => s.Cycle).HasForeignKey(s => s.CycleId).OnDelete(DeleteBehavior.Cascade);
-            b.HasMany(e => e.Snapshots).WithOne(s => s.Cycle).HasForeignKey(s => s.CycleId).OnDelete(DeleteBehavior.Cascade);
-            b.HasMany(e => e.RoleAppointments).WithOne(a => a.Cycle).HasForeignKey(a => a.CycleId).OnDelete(DeleteBehavior.Cascade);
-            b.HasMany(e => e.CostLines).WithOne(c => c.Cycle).HasForeignKey(c => c.CycleId).OnDelete(DeleteBehavior.Cascade);
-            b.HasMany(e => e.DepartmentSubmissions).WithOne(s => s.Cycle).HasForeignKey(s => s.CycleId).OnDelete(DeleteBehavior.Cascade);
-            b.HasMany(e => e.ChallengeScenarios).WithOne(s => s.Cycle).HasForeignKey(s => s.CycleId).OnDelete(DeleteBehavior.Cascade);
-        });
+        // BudgetCycle
+modelBuilder.Entity<BudgetCycle>(b =>
+{
+    b.HasKey(e => e.Id);
+    b.Property(e => e.Name).HasMaxLength(150).IsRequired();
+    b.Property(e => e.Status).HasConversion<string>();
+    b.Property(e => e.DefaultCpiPct).HasPrecision(5, 2);
+
+    b.HasMany(e => e.Stages).WithOne(s => s.Cycle).HasForeignKey(s => s.CycleId).OnDelete(DeleteBehavior.Cascade);
+    b.HasMany(e => e.Snapshots).WithOne(s => s.Cycle).HasForeignKey(s => s.CycleId).OnDelete(DeleteBehavior.Cascade);
+    b.HasMany(e => e.RoleAppointments).WithOne(a => a.Cycle).HasForeignKey(a => a.CycleId).OnDelete(DeleteBehavior.Cascade);
+    b.HasMany(e => e.CostLines).WithOne(c => c.Cycle).HasForeignKey(c => c.CycleId).OnDelete(DeleteBehavior.Cascade);
+    b.HasMany(e => e.DepartmentSubmissions).WithOne(s => s.Cycle).HasForeignKey(s => s.CycleId).OnDelete(DeleteBehavior.Cascade);
+    b.HasMany(e => e.ChallengeScenarios).WithOne(s => s.Cycle).HasForeignKey(s => s.CycleId).OnDelete(DeleteBehavior.Cascade);
+});
 
         // CycleStage
         modelBuilder.Entity<CycleStage>(b =>

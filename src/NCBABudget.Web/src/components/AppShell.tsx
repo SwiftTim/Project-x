@@ -139,7 +139,7 @@ export default function AppShell() {
   const styles = useStyles()
   const navigate = useNavigate()
   const location = useLocation()
-  const { user, logout } = useAuthContext()
+  const { user, logout, isDemoMode } = useAuthContext()
   const { selectedCycleId, currentStage } = useCycleContext()
 
   const navItems = [
@@ -227,7 +227,11 @@ export default function AppShell() {
               <Clock24Regular style={{ color: '#004C97' }} />
               <CountdownTimer />
             </div>
-            <Badge appearance="tint" color="success">Azure AD Authenticated</Badge>
+            {isDemoMode ? (
+              <Badge appearance="tint" color="warning">Demo Preview Mode (SSO Disabled)</Badge>
+            ) : (
+              <Badge appearance="tint" color="success">Azure AD Authenticated</Badge>
+            )}
           </div>
         </header>
 

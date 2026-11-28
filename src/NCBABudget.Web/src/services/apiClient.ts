@@ -31,7 +31,11 @@ apiClient.interceptors.response.use(
   (response) => response,
   (error: AxiosError) => {
     if (error.response?.status === 401) {
-      window.location.href = '/login'
+      if (sessionStorage.getItem('ncba_demo_auth') !== 'true') {
+        window.location.href = '/login'
+      } else {
+        console.warn('API returned 401 in Demo Mode — continuing with fallback data')
+      }
     } else if (error.response?.status === 403) {
       console.error('Forbidden: insufficient permissions')
     } else if (error.response?.status && error.response.status >= 500) {
