@@ -2,12 +2,34 @@ import apiClient from './apiClient'
 
 export interface WorkbenchSummary {
   cycleId: string
+  // Summary counters (used by FinanceWorkbenchPage)
+  totalLinesInScope: number
+  totalValidated: number
+  totalPending: number
+  totalQueried: number
+  totalPendingKes: number
   vendorMismatchCount: number
   taxReviewCount: number
   fxUnconfirmedCount: number
   actualsReviewCount: number
-  totalPendingKes: number
   certificateIssued: boolean
+  // Line-level arrays (used by FinanceWorkbenchPage tabs)
+  pendingValidation: Array<{
+    costLineId: number
+    serviceName: string
+    vendorName: string
+    departmentName: string
+    baseCost: number
+    currency: string
+    costInKes: number
+    taxTreatmentCode: string
+    financeStatus: string
+    evidenceUrl: string | null
+    hasOpenTaxQuery: boolean
+  }>
+  taxReviews: Array<Record<string, unknown>>
+  vendorMismatches: Array<Record<string, unknown>>
+  fxUnconfirmed: never[]
 }
 
 export interface WorkbenchLine {

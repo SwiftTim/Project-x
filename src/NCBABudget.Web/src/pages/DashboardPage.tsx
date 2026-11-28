@@ -35,10 +35,10 @@ import { useCycleDashboard } from '@/hooks/useCycles'
 const COLORS = ['#004C97', '#E8B84B', '#00A389', '#E06D53', '#8B5CF6']
 
 export default function DashboardPage() {
-  const { data: dashboard, isLoading } = useCycleDashboard(1)
+  const { data: dashboard, isLoading } = useCycleDashboard('1')
 
   // Demo fallback data if API is starting up
-  const data = dashboard ?? {
+  const data: any = dashboard ?? {
     totalKes: 6850000000, // 6.85 Billion KES
     totalLines: 214,
     validatedLines: 182,
@@ -182,7 +182,7 @@ export default function DashboardPage() {
                   outerRadius={80}
                   label={(entry) => `${entry.currency} (${((entry.kesEquivalent / data.totalKes) * 100).toFixed(0)}%)`}
                 >
-                  {data.byCurrency.map((entry, index) => (
+                  {data.byCurrency.map((entry: any, index: number) => (
                     <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                   ))}
                 </Pie>
@@ -203,7 +203,7 @@ export default function DashboardPage() {
             Explains movement from 2026 baseline budget to FY2027 initial submissions.
           </Caption1>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            {data.growthDrivers.map((driver, idx) => (
+            {data.growthDrivers.map((driver: any, idx: number) => (
               <div key={idx} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
                   <span style={{ fontWeight: 500 }}>{driver.driverName}</span>
@@ -230,7 +230,7 @@ export default function DashboardPage() {
               </tr>
             </thead>
             <tbody>
-              {data.byVendor.map((v, i) => (
+              {data.byVendor.map((v: any, i: number) => (
                 <tr key={i} style={{ borderBottom: '1px solid #F0F2F5' }}>
                   <td style={{ padding: '10px 4px', fontWeight: 500 }}>{v.vendorName}</td>
                   <td style={{ padding: '10px 4px', textAlign: 'center' }}>

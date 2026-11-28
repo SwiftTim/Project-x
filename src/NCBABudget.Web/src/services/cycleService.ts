@@ -16,14 +16,25 @@ export interface BudgetCycle {
 
 export interface CycleDashboard {
   cycleId: string
-  totalOpexKes: number
-  vendorCount: number
-  departmentCount: number
-  stageProgress: number
-  stages: Array<{ stageNumber: number; name: string; status: string; openDate: string; closeDate: string }>
-  spendByDepartment: Array<{ department: string; totalKes: number }>
-  spendByCurrency: Array<{ currency: string; totalKes: number }>
-  topVendors: Array<{ vendorName: string; totalKes: number }>
+  // Finance summary fields (used by DashboardPage)
+  totalKes: number
+  totalLines: number
+  validatedLines: number
+  pendingValidationLines: number
+  // Breakdown arrays
+  byDepartment: Array<{ departmentName: string; totalKes: number }>
+  byCurrency: Array<{ currency: string; totalKes: number }>
+  byVendor: Array<{ vendorName: string; totalKes: number }>
+  growthDrivers: Array<{ serviceName: string; growth: number; totalKes: number }>
+  // Legacy / alternate field names
+  totalOpexKes?: number
+  vendorCount?: number
+  departmentCount?: number
+  stageProgress?: number
+  stages?: Array<{ stageNumber: number; name: string; status: string; openDate: string; closeDate: string }>
+  spendByDepartment?: Array<{ department: string; totalKes: number }>
+  spendByCurrency?: Array<{ currency: string; totalKes: number }>
+  topVendors?: Array<{ vendorName: string; totalKes: number }>
 }
 
 export interface CreateCycleDto {

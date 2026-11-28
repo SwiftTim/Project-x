@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace NCBABudget.API.Models;
 
 /// <summary>An NCBA business department participating in budget planning.</summary>
@@ -37,6 +39,7 @@ public class Proposal
 {
     public int Id { get; set; }
     public int SubmissionId { get; set; }
+    [NotMapped]
     public int DepartmentSubmissionId { get => SubmissionId; set => SubmissionId = value; }
     public string ServiceName { get; set; } = string.Empty;
     public string? SuggestedVendor { get; set; }
@@ -53,5 +56,6 @@ public class Proposal
 
     // Navigation
     public DepartmentSubmission Submission { get; set; } = null!;
+    [NotMapped]
     public DepartmentSubmission DepartmentSubmission { get => Submission; set => Submission = value; }
 }

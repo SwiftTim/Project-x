@@ -33,7 +33,7 @@ export default function DepartmentPage() {
   const [delegateEmail, setDelegateEmail] = useState('')
   const [delegateName, setDelegateName] = useState('')
 
-  const { data: submission } = useDepartmentSubmission(1, Number(deptId) || 1)
+  const { data: submission } = useDepartmentSubmission('1', deptId ?? '1')
 
   // Demo fallback
   const sub = submission ?? {

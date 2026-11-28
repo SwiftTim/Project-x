@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace NCBABudget.API.Models;
 
 /// <summary>A budget-challenge scenario that proposes cuts to reach a target amount.</summary>
@@ -14,6 +16,7 @@ public class ChallengeScenario
     // Navigation
     public BudgetCycle Cycle { get; set; } = null!;
     public ICollection<ScenarioLine> Lines { get; set; } = new List<ScenarioLine>();
+    [NotMapped]
     public ICollection<ScenarioLine> ScenarioLines { get => Lines; set => Lines = value; }
     public ICollection<DeptChallengeResponse> DeptResponses { get; set; } = new List<DeptChallengeResponse>();
     public ICollection<Appeal> Appeals { get; set; } = new List<Appeal>();

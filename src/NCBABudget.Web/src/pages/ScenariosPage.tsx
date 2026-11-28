@@ -25,7 +25,6 @@ import {
   ArrowReset24Regular
 } from '@fluentui/react-icons'
 import PageHeader from '@/components/shared/PageHeader'
-import { useScenarios } from '@/hooks/useCycles'
 
 export default function ScenariosPage() {
   const [targetCeilingKes, setTargetCeilingKes] = useState<number>(4000000000) // 4.0 Billion

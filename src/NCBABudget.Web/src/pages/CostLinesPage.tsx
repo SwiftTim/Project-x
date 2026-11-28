@@ -21,10 +21,11 @@ export default function CostLinesPage() {
   const [searchTerm, setSearchTerm] = useState('')
   const [filterStatus, setFilterStatus] = useState<string>('all')
 
-  const { data: costLineData, isLoading } = useCostLines(1, 1, 50)
+  const { data: costLineData, isLoading } = useCostLines('1')
 
   // Demo fallback lines matching the concept paper 10-column format
-  const lines = costLineData?.items?.length ? costLineData.items : [
+  const rawItems = Array.isArray(costLineData) ? costLineData : (costLineData as any)?.items
+  const lines: any[] = rawItems?.length ? rawItems : [
     {
       id: 1,
       vendorName: 'Microsoft Ireland Operations',
@@ -113,7 +114,7 @@ export default function CostLinesPage() {
     return `KES ${val.toLocaleString()}`
   }
 
-  const filtered = lines.filter(l => {
+  const filtered = lines.filter((l: any) => {
     const matchesSearch = l.vendorName.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           l.serviceName.toLowerCase().includes(searchTerm.toLowerCase())
     const matchesStatus = filterStatus === 'all' || l.financeStatus.toLowerCase() === filterStatus.toLowerCase()
@@ -178,7 +179,7 @@ export default function CostLinesPage() {
             </tr>
           </thead>
           <tbody>
-            {filtered.map((line, idx) => (
+            {filtered.map((line: any, idx: number) => (
               <tr key={line.id} style={{ borderBottom: '1px solid #EBEBEB', backgroundColor: idx % 2 === 0 ? '#FFFFFF' : '#F9FBFC' }}>
                 <td style={{ padding: '10px 8px', color: '#888' }}>{idx + 1}</td>
                 <td style={{ padding: '10px 8px', fontWeight: 600, color: '#002B54' }}>{line.vendorName}</td>

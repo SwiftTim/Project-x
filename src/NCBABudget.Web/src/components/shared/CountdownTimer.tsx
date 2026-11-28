@@ -7,11 +7,11 @@ import duration from 'dayjs/plugin/duration'
 dayjs.extend(duration)
 
 interface CountdownTimerProps {
-  deadline: string | null
+  deadline?: string | null
   label?: string
 }
 
-export function CountdownTimer({ deadline, label = 'Stage closes in' }: CountdownTimerProps) {
+export function CountdownTimer({ deadline = '2026-11-30T17:00:00Z', label = 'Stage closes in' }: CountdownTimerProps) {
   const [remaining, setRemaining] = useState('')
   const [isUrgent, setIsUrgent] = useState(false)
 
@@ -46,3 +46,5 @@ export function CountdownTimer({ deadline, label = 'Stage closes in' }: Countdow
     </span>
   )
 }
+
+export default CountdownTimer

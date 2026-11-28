@@ -37,3 +37,5 @@ export function PageHeader({ title, subtitle, actions, breadcrumb }: PageHeaderP
     </div>
   )
 }
+
+export default PageHeader

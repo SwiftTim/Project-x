@@ -32,10 +32,11 @@ export default function VendorRegisterPage() {
   const [newCountry, setNewCountry] = useState('Kenya')
   const [newSapNumber, setNewSapNumber] = useState('')
 
-  const { data: vendorData, isLoading } = useVendors(1, 50, searchTerm)
+  const { data: vendorData, isLoading } = useVendors()
 
   // Demo fallback
-  const vendors = vendorData?.items?.length ? vendorData.items : [
+  const rawVendors = Array.isArray(vendorData) ? vendorData : (vendorData as any)?.items
+  const vendors: any[] = rawVendors?.length ? rawVendors : [
     {
       id: 1,
       vendorName: 'Microsoft Ireland Operations Limited',
@@ -84,7 +85,7 @@ export default function VendorRegisterPage() {
     }
   ]
 
-  const filtered = vendors.filter(v =>
+  const filtered = vendors.filter((v: any) =>
     v.vendorName.toLowerCase().includes(searchTerm.toLowerCase()) ||
     (v.sapVendorNumber && v.sapVendorNumber.toLowerCase().includes(searchTerm.toLowerCase()))
   )
@@ -122,7 +123,7 @@ export default function VendorRegisterPage() {
 
       {/* Vendor Cards List */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        {filtered.map((vendor) => (
+        {filtered.map((vendor: any) => (
           <Card key={vendor.id} style={{ padding: 20 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
               <div>

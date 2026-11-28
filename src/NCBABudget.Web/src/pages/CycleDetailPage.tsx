@@ -20,7 +20,7 @@ import { useCycle } from '@/hooks/useCycles'
 export default function CycleDetailPage() {
   const { cycleId } = useParams()
   const navigate = useNavigate()
-  const { data: cycle } = useCycle(Number(cycleId) || 1)
+  const { data: cycle } = useCycle(cycleId ?? '1')
 
   const stages = [
     { num: 0, title: 'Cycle Configuration', owner: 'Cycle Admin & Head of CS', window: 'Config window', status: 'Closed', desc: 'Baseline frozen, initial CPI & FX policy configured, preparers appointed.' },

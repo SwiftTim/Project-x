@@ -35,10 +35,10 @@ export default function FinanceWorkbenchPage() {
   const [queryText, setQueryText] = useState('')
   const [selectedLineId, setSelectedLineId] = useState<number | null>(null)
 
-  const { data: wb, isLoading } = useFinanceWorkbench(1)
+  const { data: wb, isLoading } = useFinanceWorkbench('1')
 
   // Demo fallback
-  const workbench = wb ?? {
+  const workbench: any = wb ?? {
     totalLinesInScope: 214,
     totalValidated: 182,
     totalPending: 32,
@@ -184,7 +184,7 @@ export default function FinanceWorkbenchPage() {
             {(selectedTab === 'pending' ? workbench.pendingValidation :
               selectedTab === 'tax' ? workbench.taxReviews :
               selectedTab === 'vendor' ? workbench.vendorMismatches :
-              workbench.fxUnconfirmed).map((item) => (
+              workbench.fxUnconfirmed).map((item: any) => (
               <tr key={item.costLineId} style={{ borderBottom: '1px solid #E0E4E8' }}>
                 <td style={{ padding: '10px 8px', fontWeight: 600 }}>#{item.costLineId}</td>
                 <td style={{ padding: '10px 8px' }}>

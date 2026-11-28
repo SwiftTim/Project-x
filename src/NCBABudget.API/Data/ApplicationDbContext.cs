@@ -43,6 +43,9 @@ public class ApplicationDbContext : DbContext
             b.HasMany(e => e.Stages).WithOne(s => s.Cycle).HasForeignKey(s => s.CycleId).OnDelete(DeleteBehavior.Cascade);
             b.HasMany(e => e.Snapshots).WithOne(s => s.Cycle).HasForeignKey(s => s.CycleId).OnDelete(DeleteBehavior.Cascade);
             b.HasMany(e => e.RoleAppointments).WithOne(a => a.Cycle).HasForeignKey(a => a.CycleId).OnDelete(DeleteBehavior.Cascade);
+            b.HasMany(e => e.CostLines).WithOne(c => c.Cycle).HasForeignKey(c => c.CycleId).OnDelete(DeleteBehavior.Cascade);
+            b.HasMany(e => e.DepartmentSubmissions).WithOne(s => s.Cycle).HasForeignKey(s => s.CycleId).OnDelete(DeleteBehavior.Cascade);
+            b.HasMany(e => e.ChallengeScenarios).WithOne(s => s.Cycle).HasForeignKey(s => s.CycleId).OnDelete(DeleteBehavior.Cascade);
         });
 
         // CycleStage
@@ -70,7 +73,7 @@ public class ApplicationDbContext : DbContext
             b.Property(e => e.ServiceName).HasMaxLength(200).IsRequired();
             b.Property(e => e.ShortDescription).HasMaxLength(500);
             b.Property(e => e.Category).HasMaxLength(100);
-            b.HasOne(e => e.Department).WithMany().HasForeignKey(e => e.DepartmentId).OnDelete(DeleteBehavior.SetNull);
+            b.HasOne(e => e.Department).WithMany(d => d.VendorServices).HasForeignKey(e => e.DepartmentId).OnDelete(DeleteBehavior.SetNull);
         });
 
         // CostLine
@@ -84,9 +87,9 @@ public class ApplicationDbContext : DbContext
             b.Property(e => e.CostInKes).HasPrecision(18, 2);
             b.Property(e => e.CpiPct).HasPrecision(5, 2);
             b.Property(e => e.Currency).HasMaxLength(10);
-            b.HasOne(e => e.Cycle).WithMany().HasForeignKey(e => e.CycleId).OnDelete(DeleteBehavior.Cascade);
-            b.HasOne(e => e.VendorService).WithMany().HasForeignKey(e => e.VendorServiceId).OnDelete(DeleteBehavior.Restrict);
-            b.HasOne(e => e.TaxTreatment).WithMany().HasForeignKey(e => e.TaxTreatmentId).OnDelete(DeleteBehavior.SetNull);
+            b.HasOne(e => e.Cycle).WithMany(c => c.CostLines).HasForeignKey(e => e.CycleId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne(e => e.VendorService).WithMany(v => v.CostLines).HasForeignKey(e => e.VendorServiceId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne(e => e.TaxTreatment).WithMany(t => t.CostLines).HasForeignKey(e => e.TaxTreatmentId).OnDelete(DeleteBehavior.SetNull);
             b.HasMany(e => e.FinanceValidations).WithOne(v => v.CostLine).HasForeignKey(v => v.CostLineId).OnDelete(DeleteBehavior.Cascade);
             b.HasMany(e => e.TaxQueries).WithOne(q => q.CostLine).HasForeignKey(q => q.CostLineId).OnDelete(DeleteBehavior.Cascade);
         });
@@ -124,9 +127,9 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<DepartmentSubmission>(b =>
         {
             b.HasKey(e => e.Id);
-            b.HasOne(e => e.Cycle).WithMany().HasForeignKey(e => e.CycleId).OnDelete(DeleteBehavior.Cascade);
-            b.HasOne(e => e.Department).WithMany().HasForeignKey(e => e.DepartmentId).OnDelete(DeleteBehavior.Restrict);
-            b.HasMany(e => e.Proposals).WithOne(p => p.DepartmentSubmission).HasForeignKey(p => p.DepartmentSubmissionId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne(e => e.Cycle).WithMany(c => c.DepartmentSubmissions).HasForeignKey(e => e.CycleId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne(e => e.Department).WithMany(d => d.Submissions).HasForeignKey(e => e.DepartmentId).OnDelete(DeleteBehavior.Restrict);
+            b.HasMany(e => e.Proposals).WithOne(p => p.Submission).HasForeignKey(p => p.SubmissionId).OnDelete(DeleteBehavior.Cascade);
             b.HasIndex(e => new { e.CycleId, e.DepartmentId }).IsUnique();
         });
 
@@ -146,7 +149,7 @@ public class ApplicationDbContext : DbContext
             b.HasKey(e => e.Id);
             b.Property(e => e.TargetAmount).HasPrecision(18, 2);
             b.Property(e => e.AllocationMethod).HasMaxLength(100);
-            b.HasOne(e => e.Cycle).WithMany().HasForeignKey(e => e.CycleId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne(e => e.Cycle).WithMany(c => c.ChallengeScenarios).HasForeignKey(e => e.CycleId).OnDelete(DeleteBehavior.Cascade);
             b.HasMany(e => e.ScenarioLines).WithOne(s => s.Scenario).HasForeignKey(s => s.ScenarioId).OnDelete(DeleteBehavior.Cascade);
             b.HasMany(e => e.DeptResponses).WithOne(r => r.Scenario).HasForeignKey(r => r.ScenarioId).OnDelete(DeleteBehavior.Cascade);
             b.HasMany(e => e.Appeals).WithOne(a => a.Scenario).HasForeignKey(a => a.ScenarioId).OnDelete(DeleteBehavior.Cascade);
@@ -157,7 +160,24 @@ public class ApplicationDbContext : DbContext
         {
             b.HasKey(e => e.Id);
             b.Property(e => e.SuggestedCut).HasPrecision(18, 2);
-            b.HasOne(e => e.CostLine).WithMany().HasForeignKey(e => e.CostLineId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne(e => e.CostLine).WithMany(c => c.ScenarioLines).HasForeignKey(e => e.CostLineId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // DeptChallengeResponse
+        modelBuilder.Entity<DeptChallengeResponse>(b =>
+        {
+            b.HasKey(e => e.Id);
+            b.HasOne(e => e.Scenario).WithMany(s => s.DeptResponses).HasForeignKey(e => e.ScenarioId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne(e => e.Department).WithMany(d => d.ChallengeResponses).HasForeignKey(e => e.DepartmentId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // Appeal
+        modelBuilder.Entity<Appeal>(b =>
+        {
+            b.HasKey(e => e.Id);
+            b.Property(e => e.Reason).IsRequired();
+            b.HasOne(e => e.Scenario).WithMany(s => s.Appeals).HasForeignKey(e => e.ScenarioId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne(e => e.Department).WithMany(d => d.Appeals).HasForeignKey(e => e.DepartmentId).OnDelete(DeleteBehavior.Restrict);
         });
 
         // AuditLog

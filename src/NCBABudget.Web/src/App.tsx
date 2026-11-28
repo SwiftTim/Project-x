@@ -3,7 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom'
 import { useIsAuthenticated } from '@azure/msal-react'
 import { Spinner } from '@fluentui/react-components'
 import AppShell from '@/components/AppShell'
-import { AuthProvider } from '@/context/AuthContext'
+import { AuthProvider, useAuthContext } from '@/context/AuthContext'
 import { CycleProvider } from '@/context/CycleContext'
 
 // Lazy page imports
@@ -41,7 +41,6 @@ function LoginPage() {
 }
 
 function SignInButton() {
-  const { useAuthContext } = require('@/context/AuthContext')
   // eslint-disable-next-line react-hooks/rules-of-hooks
   const { login } = useAuthContext()
   return (
