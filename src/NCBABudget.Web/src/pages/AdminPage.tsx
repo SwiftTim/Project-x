@@ -88,7 +88,7 @@ export default function AdminPage() {
               <Input value={defaultCpi} onChange={(e) => setDefaultCpi(e.target.value)} />
             </Field>
             <div style={{ marginTop: 12 }}>
-              <Button appearance="primary" icon={<Save24Regular />} style={{ backgroundColor: '#004C97' }} onClick={() => alert('Cycle parameters saved.')}>
+              <Button appearance="primary" icon={<Save24Regular />} style={{ backgroundColor: '#742774' }} onClick={() => alert('Cycle parameters saved.')}>
                 Save Cycle Settings
               </Button>
             </div>
@@ -101,13 +101,13 @@ export default function AdminPage() {
               <Caption1 style={{ color: '#666' }}>
                 Enforces segregation of duties: Max 2 Finance Resources, Max 3 Commercial Preparers, Max 2 Delegates per Department.
               </Caption1>
-              <Button appearance="primary" icon={<PersonAdd24Regular />} style={{ backgroundColor: '#004C97' }} onClick={() => alert('Search corporate Microsoft Entra ID directory...')}>
+              <Button appearance="primary" icon={<PersonAdd24Regular />} style={{ backgroundColor: '#742774' }} onClick={() => alert('Search corporate Microsoft Entra ID directory...')}>
                 Appoint Finance Resource
               </Button>
             </div>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
               <thead>
-                <tr style={{ backgroundColor: '#F0F4F8', textAlign: 'left', color: '#002B54' }}>
+                <tr style={{ backgroundColor: '#F7F3FA', textAlign: 'left', color: '#242424' }}>
                   <th style={{ padding: '10px 8px' }}>Role</th>
                   <th style={{ padding: '10px 8px' }}>Staff Name</th>
                   <th style={{ padding: '10px 8px' }}>Entra ID Email</th>
@@ -118,7 +118,7 @@ export default function AdminPage() {
               <tbody>
                 {appointments.map((a) => (
                   <tr key={a.id} style={{ borderBottom: '1px solid #E0E4E8' }}>
-                    <td style={{ padding: '12px 8px', fontWeight: 600, color: '#002B54' }}>{a.role}</td>
+                    <td style={{ padding: '12px 8px', fontWeight: 600, color: '#242424' }}>{a.role}</td>
                     <td style={{ padding: '12px 8px' }}>{a.name}</td>
                     <td style={{ padding: '12px 8px', fontFamily: 'monospace' }}>{a.email}</td>
                     <td style={{ padding: '12px 8px', color: '#555' }}>{a.scope}</td>
@@ -139,7 +139,7 @@ export default function AdminPage() {
             </Caption1>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
               <thead>
-                <tr style={{ backgroundColor: '#F0F4F8', textAlign: 'left', color: '#002B54' }}>
+                <tr style={{ backgroundColor: '#F7F3FA', textAlign: 'left', color: '#242424' }}>
                   <th style={{ padding: '10px 8px' }}>Code</th>
                   <th style={{ padding: '10px 8px' }}>Country</th>
                   <th style={{ padding: '10px 8px' }}>Description</th>
@@ -175,7 +175,7 @@ export default function AdminPage() {
             </Caption1>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
               <thead>
-                <tr style={{ backgroundColor: '#F0F4F8', textAlign: 'left', color: '#002B54' }}>
+                <tr style={{ backgroundColor: '#F7F3FA', textAlign: 'left', color: '#242424' }}>
                   <th style={{ padding: '10px 8px' }}>Currency Pair</th>
                   <th style={{ padding: '10px 8px', textAlign: 'right' }}>Planning Exchange Rate</th>
                   <th style={{ padding: '10px 8px' }}>Rate Source</th>
@@ -185,7 +185,7 @@ export default function AdminPage() {
               <tbody>
                 {fxRates.map((f, idx) => (
                   <tr key={idx} style={{ borderBottom: '1px solid #E0E4E8' }}>
-                    <td style={{ padding: '12px 8px', fontWeight: 600, color: '#002B54' }}>{f.pair}</td>
+                    <td style={{ padding: '12px 8px', fontWeight: 600, color: '#242424' }}>{f.pair}</td>
                     <td style={{ padding: '12px 8px', textAlign: 'right', fontWeight: 700, fontFamily: 'monospace' }}>{f.rate}</td>
                     <td style={{ padding: '12px 8px', color: '#555' }}>{f.source}</td>
                     <td style={{ padding: '12px 8px', fontFamily: 'monospace' }}>{f.date}</td>

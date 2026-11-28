@@ -27,6 +27,7 @@ import {
 } from '@fluentui/react-icons'
 import PageHeader from '@/components/shared/PageHeader'
 import { useFinanceWorkbench } from '@/hooks/useFinanceWorkbench'
+import { SEED_FINANCE_WORKBENCH } from '@/data/seedData'
 
 export default function FinanceWorkbenchPage() {
   const [selectedTab, setSelectedTab] = useState<'pending' | 'tax' | 'vendor' | 'fx'>('pending')
@@ -37,76 +38,8 @@ export default function FinanceWorkbenchPage() {
 
   const { data: wb, isLoading } = useFinanceWorkbench('1')
 
-  // Demo fallback
-  const workbench: any = wb ?? {
-    totalLinesInScope: 214,
-    totalValidated: 182,
-    totalPending: 32,
-    totalQueried: 4,
-    pendingValidation: [
-      {
-        costLineId: 3,
-        serviceName: 'Bulk SMS Banking & USSD Gateway Delivery',
-        vendorName: 'Safaricom PLC',
-        sapVendorNumber: '1000120',
-        departmentName: 'Digital Financial Services',
-        currency: 'KES',
-        baseCost: 350000000,
-        taxCode: 'VAT-16 (Standard)',
-        fxRate: 1.0,
-        costInKes: 406000000,
-        financeStatus: 'Pending',
-        hasOpenTaxQuery: false
-      },
-      {
-        costLineId: 4,
-        serviceName: 'Trade Innovation Platform 24/7 Production Support',
-        vendorName: 'Finastra International Banking Systems',
-        sapVendorNumber: '1002341',
-        departmentName: 'Corporate Banking Systems',
-        currency: 'EUR',
-        baseCost: 1200000,
-        taxCode: 'WHT-5 (Professional)',
-        fxRate: 142.0,
-        costInKes: 178920000,
-        financeStatus: 'Pending',
-        hasOpenTaxQuery: false
-      }
-    ],
-    taxReviews: [
-      {
-        costLineId: 12,
-        serviceName: 'Threat Intelligence Global Feed & EDR Support',
-        vendorName: 'CrowdStrike Inc.',
-        sapVendorNumber: '1003112',
-        departmentName: 'Cybersecurity & Governance',
-        currency: 'USD',
-        baseCost: 450000,
-        taxCode: 'Pending Matrix Confirmation (WHT 5% vs 20%)',
-        fxRate: 130.0,
-        costInKes: 70200000,
-        financeStatus: 'Queried',
-        hasOpenTaxQuery: true
-      }
-    ],
-    vendorMismatches: [
-      {
-        costLineId: 19,
-        serviceName: 'AI Risk Analytics & AML Screening Platform',
-        vendorName: 'NICE Actimize Systems',
-        sapVendorNumber: 'PENDING MASTER DATA',
-        departmentName: 'Risk & Compliance Tech',
-        currency: 'USD',
-        baseCost: 380000,
-        taxCode: 'WHT-20',
-        fxRate: 130.0,
-        costInKes: 59280000,
-        financeStatus: 'Pending',
-        hasOpenTaxQuery: false
-      }
-    ],
-    fxUnconfirmed: []
-  }
+  // Seeded fallback
+  const workbench: any = wb ?? SEED_FINANCE_WORKBENCH
 
   const handleValidate = (id: number) => {
     alert(`Cost line #${id} verified and marked as Finance Validated.`)
@@ -136,17 +69,17 @@ export default function FinanceWorkbenchPage() {
 
       {/* KPI Counters */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
-        <Card style={{ borderLeft: '4px solid #004C97' }}>
+        <Card style={{ borderLeft: '4px solid #742774' }}>
           <Caption1 style={{ color: '#666' }}>IN-SCOPE COST LINES</Caption1>
-          <Title3 style={{ color: '#002B54', marginTop: 4 }}>{workbench.totalLinesInScope}</Title3>
+          <Title3 style={{ color: '#242424', marginTop: 4 }}>{workbench.totalLinesInScope}</Title3>
         </Card>
         <Card style={{ borderLeft: '4px solid #00A389' }}>
           <Caption1 style={{ color: '#666' }}>FINANCE VALIDATED</Caption1>
           <Title3 style={{ color: '#00A389', marginTop: 4 }}>{workbench.totalValidated}</Title3>
         </Card>
-        <Card style={{ borderLeft: '4px solid #E8B84B' }}>
+        <Card style={{ borderLeft: '4px solid #A4267C' }}>
           <Caption1 style={{ color: '#666' }}>PENDING VALIDATION</Caption1>
-          <Title3 style={{ color: '#E8B84B', marginTop: 4 }}>{workbench.totalPending}</Title3>
+          <Title3 style={{ color: '#A4267C', marginTop: 4 }}>{workbench.totalPending}</Title3>
         </Card>
         <Card style={{ borderLeft: '4px solid #E06D53' }}>
           <Caption1 style={{ color: '#666' }}>TAX QUERIES OPEN</Caption1>
@@ -170,7 +103,7 @@ export default function FinanceWorkbenchPage() {
         {/* Tab Content Table */}
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
           <thead>
-            <tr style={{ backgroundColor: '#F0F4F8', textAlign: 'left', color: '#002B54' }}>
+            <tr style={{ backgroundColor: '#F7F3FA', textAlign: 'left', color: '#242424' }}>
               <th style={{ padding: '10px 8px' }}>Line #</th>
               <th style={{ padding: '10px 8px' }}>Service Name</th>
               <th style={{ padding: '10px 8px' }}>Vendor</th>
@@ -188,7 +121,7 @@ export default function FinanceWorkbenchPage() {
               <tr key={item.costLineId} style={{ borderBottom: '1px solid #E0E4E8' }}>
                 <td style={{ padding: '10px 8px', fontWeight: 600 }}>#{item.costLineId}</td>
                 <td style={{ padding: '10px 8px' }}>
-                  <div style={{ fontWeight: 500, color: '#002B54' }}>{item.serviceName}</div>
+                  <div style={{ fontWeight: 500, color: '#242424' }}>{item.serviceName}</div>
                   <Caption1 style={{ color: '#777' }}>{item.departmentName}</Caption1>
                 </td>
                 <td style={{ padding: '10px 8px' }}>{item.vendorName}</td>
@@ -202,7 +135,7 @@ export default function FinanceWorkbenchPage() {
                     {item.taxCode}
                   </Badge>
                 </td>
-                <td style={{ padding: '10px 8px', textAlign: 'right', fontWeight: 600, color: '#004C97' }}>
+                <td style={{ padding: '10px 8px', textAlign: 'right', fontWeight: 600, color: '#742774' }}>
                   KES {item.costInKes.toLocaleString()}
                 </td>
                 <td style={{ padding: '10px 8px', textAlign: 'center' }}>
@@ -238,8 +171,8 @@ export default function FinanceWorkbenchPage() {
           <DialogBody>
             <DialogTitle>Issue Finance Validation Certificate</DialogTitle>
             <DialogContent style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 12 }}>
-              <div style={{ padding: 16, backgroundColor: '#EBF3FC', borderRadius: 6, borderLeft: '4px solid #004C97' }}>
-                <Subtitle2 style={{ color: '#004C97' }}>Certificate NCBA-FIN-2027-STAGE2</Subtitle2>
+              <div style={{ padding: 16, backgroundColor: '#EBF3FC', borderRadius: 6, borderLeft: '4px solid #742774' }}>
+                <Subtitle2 style={{ color: '#742774' }}>Certificate NCBA-FIN-2027-STAGE2</Subtitle2>
                 <p style={{ fontSize: 13, color: '#333', margin: '8px 0 0 0' }}>
                   "I confirm that vendor master records, tax treatments (VAT, WHT, DTA), currency conversions and prior obligations have been reviewed in accordance with NCBA Finance & Tax policy."
                 </p>
@@ -275,7 +208,7 @@ export default function FinanceWorkbenchPage() {
             </DialogContent>
             <DialogActions>
               <Button appearance="secondary" onClick={() => setIsQueryModalOpen(false)}>Cancel</Button>
-              <Button appearance="primary" style={{ backgroundColor: '#004C97' }} onClick={() => { alert('Tax query dispatched to Tax Steward.'); setIsQueryModalOpen(false); }}>
+              <Button appearance="primary" style={{ backgroundColor: '#742774' }} onClick={() => { alert('Tax query dispatched to Tax Steward.'); setIsQueryModalOpen(false); }}>
                 Submit Query
               </Button>
             </DialogActions>

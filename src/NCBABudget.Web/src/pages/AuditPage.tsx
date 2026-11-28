@@ -76,16 +76,16 @@ export default function AuditPage() {
         title="Bank SIEM Audit & Compliance Trail"
         subtitle="Immutable, tamper-protected record of all budget adjustments, overrides, approvals, and exports."
         actions={
-          <Button appearance="primary" icon={<ArrowDownload24Regular />} style={{ backgroundColor: '#004C97' }} onClick={() => alert('Audit log exported to CSV for NCBA SOC/SIEM.')}>
+          <Button appearance="primary" icon={<ArrowDownload24Regular />} style={{ backgroundColor: '#742774' }} onClick={() => alert('Audit log exported to CSV for NCBA SOC/SIEM.')}>
             Export to SIEM (CSV)
           </Button>
         }
       />
 
       {/* Security Banner */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, backgroundColor: '#EBF3FC', padding: '12px 18px', borderRadius: 6, border: '1px solid #C7E0F4' }}>
-        <ShieldCheckmark24Regular style={{ color: '#004C97' }} />
-        <span style={{ fontSize: 13, color: '#002B54' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, backgroundColor: '#EBF3FC', padding: '12px 18px', borderRadius: 6, border: '1px solid #E5D1EC' }}>
+        <ShieldCheckmark24Regular style={{ color: '#742774' }} />
+        <span style={{ fontSize: 13, color: '#242424' }}>
           All events are cryptographically captured with Entra ID user principal names, timestamps, IP addresses, and payload diffs. Read-only for internal audit and risk officers.
         </span>
       </div>
@@ -106,7 +106,7 @@ export default function AuditPage() {
       <Card style={{ padding: 0 }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
           <thead>
-            <tr style={{ backgroundColor: '#002B54', color: '#ffffff', textAlign: 'left' }}>
+            <tr style={{ backgroundColor: '#242424', color: '#ffffff', textAlign: 'left' }}>
               <th style={{ padding: '10px 12px' }}>Event ID</th>
               <th style={{ padding: '10px 12px' }}>UTC Timestamp</th>
               <th style={{ padding: '10px 12px' }}>Action & Path</th>
@@ -118,11 +118,11 @@ export default function AuditPage() {
           <tbody>
             {filtered.map((ev, i) => (
               <tr key={ev.id} style={{ borderBottom: '1px solid #EAEAEA', backgroundColor: i % 2 === 0 ? '#FFFFFF' : '#F9FBFC' }}>
-                <td style={{ padding: '12px', fontWeight: 600, color: '#004C97' }}>#{ev.id}</td>
+                <td style={{ padding: '12px', fontWeight: 600, color: '#742774' }}>#{ev.id}</td>
                 <td style={{ padding: '12px', fontFamily: 'monospace', fontSize: 12 }}>{new Date(ev.timestamp).toLocaleString()}</td>
                 <td style={{ padding: '12px', fontFamily: 'monospace', fontSize: 12 }}>{ev.action}</td>
                 <td style={{ padding: '12px' }}>
-                  <div style={{ fontWeight: 600, color: '#002B54' }}>{ev.userName}</div>
+                  <div style={{ fontWeight: 600, color: '#242424' }}>{ev.userName}</div>
                   <Caption1 style={{ color: '#777' }}>{ev.userId}</Caption1>
                 </td>
                 <td style={{ padding: '12px', fontFamily: 'monospace' }}>{ev.ipAddress}</td>

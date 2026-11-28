@@ -10,35 +10,13 @@ import {
 import { Add24Regular, ArrowRight24Regular, Calendar24Regular } from '@fluentui/react-icons'
 import PageHeader from '@/components/shared/PageHeader'
 import { useCycles } from '@/hooks/useCycles'
+import { SEED_CYCLES } from '@/data/seedData'
 
 export default function CyclesPage() {
   const navigate = useNavigate()
   const { data: cycles, isLoading } = useCycles()
 
-  const list = cycles && cycles.length > 0 ? cycles : [
-    {
-      id: 1,
-      name: 'FY2027 OPEX Budget Cycle',
-      year: 2027,
-      status: 'Open',
-      startDate: '2026-10-01',
-      endDate: '2026-12-15',
-      baselineYear: 2026,
-      defaultCpiPct: 3.0,
-      currentStageName: 'Stage 2: Commercial & Finance Validation'
-    },
-    {
-      id: 2,
-      name: 'FY2026 OPEX Budget (Approved Baseline)',
-      year: 2026,
-      status: 'Closed',
-      startDate: '2025-10-01',
-      endDate: '2025-12-10',
-      baselineYear: 2025,
-      defaultCpiPct: 3.0,
-      currentStageName: 'Stage 8: Archived'
-    }
-  ]
+  const list = cycles && cycles.length > 0 ? cycles : SEED_CYCLES
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
@@ -49,7 +27,7 @@ export default function CyclesPage() {
           <Button
             appearance="primary"
             icon={<Add24Regular />}
-            style={{ backgroundColor: '#004C97' }}
+            style={{ backgroundColor: '#742774' }}
             onClick={() => navigate('/admin')}
           >
             Create New Cycle
@@ -63,8 +41,8 @@ export default function CyclesPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <Subtitle1 style={{ color: '#002B54', fontWeight: 600 }}>{cycle.name}</Subtitle1>
-                  <Badge appearance="filled" color={cycle.status === 'Open' ? 'brand' : 'informative'} style={{ backgroundColor: cycle.status === 'Open' ? '#004C97' : '#666' }}>
+                  <Subtitle1 style={{ color: '#242424', fontWeight: 600 }}>{cycle.name}</Subtitle1>
+                  <Badge appearance="filled" color={cycle.status === 'Open' ? 'brand' : 'informative'} style={{ backgroundColor: cycle.status === 'Open' ? '#742774' : '#666' }}>
                     {cycle.status}
                   </Badge>
                 </div>

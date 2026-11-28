@@ -2,7 +2,6 @@ import React, { useState } from 'react'
 import { Outlet, useNavigate, useLocation } from 'react-router-dom'
 import {
   makeStyles,
-  tokens,
   Avatar,
   Badge,
   Button,
@@ -21,117 +20,166 @@ import {
   TargetArrow24Regular,
   History24Regular,
   Settings24Regular,
-  SignOut24Regular
+  SignOut24Regular,
+  GridDots24Regular,
+  Search20Regular,
+  Globe20Regular,
+  Navigation24Regular
 } from '@fluentui/react-icons'
 import { useAuthContext } from '@/context/AuthContext'
 import { useCycleContext } from '@/context/CycleContext'
 import CountdownTimer from '@/components/shared/CountdownTimer'
 
 const useStyles = makeStyles({
-  container: {
-    display: 'flex',
-    height: '100vh',
-    width: '100vw',
-    backgroundColor: '#F4F6F9',
-    overflow: 'hidden'
-  },
-  sidebar: {
-    width: '260px',
-    backgroundColor: '#002B54', // Dark NCBA corporate navy
-    color: '#ffffff',
+  shell: {
     display: 'flex',
     flexDirection: 'column',
-    boxShadow: '2px 0 8px rgba(0,0,0,0.15)',
-    zIndex: 10
+    height: '100vh',
+    width: '100vw',
+    overflow: 'hidden',
+    backgroundColor: '#FAF9F8'
   },
-  brandHeader: {
-    padding: '20px 16px',
-    borderBottom: '1px solid rgba(255,255,255,0.1)',
+  topBar: {
+    height: '48px',
+    minHeight: '48px',
+    backgroundColor: '#FFFFFF',
+    borderBottom: '1px solid #EDEBE9',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: '0 16px',
+    zIndex: 20
+  },
+  topLeft: {
     display: 'flex',
     alignItems: 'center',
     gap: '12px'
   },
-  logoIcon: {
-    width: '36px',
-    height: '36px',
+  appLogoBadge: {
+    width: '26px',
+    height: '26px',
     borderRadius: '6px',
-    backgroundColor: '#E8B84B', // NCBA Gold
-    color: '#002B54',
+    background: 'linear-gradient(135deg, #742774 0%, #A4267C 100%)',
+    color: '#FFFFFF',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    fontWeight: 'bold',
-    fontSize: '18px'
+    fontWeight: 700,
+    fontSize: '13px',
+    boxShadow: '0 2px 4px rgba(116, 39, 116, 0.25)'
   },
-  brandTitle: {
+  searchBox: {
     display: 'flex',
-    flexDirection: 'column'
+    alignItems: 'center',
+    gap: '8px',
+    backgroundColor: '#F5F5F5',
+    border: '1px solid #E1DFDD',
+    borderRadius: '6px',
+    padding: '5px 12px',
+    width: '320px',
+    color: '#616161',
+    fontSize: '13px'
+  },
+  topRight: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '14px'
+  },
+  envPill: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '8px',
+    padding: '4px 10px',
+    borderRadius: '6px',
+    backgroundColor: '#FAF9F8',
+    border: '1px solid #EDEBE9',
+    fontSize: '12px',
+    color: '#242424'
+  },
+  workspace: {
+    display: 'flex',
+    flex: 1,
+    overflow: 'hidden'
+  },
+  sidebar: {
+    width: '240px',
+    backgroundColor: '#FAF9F8',
+    borderRight: '1px solid #EDEBE9',
+    color: '#242424',
+    display: 'flex',
+    flexDirection: 'column',
+    zIndex: 10,
+    transition: 'width 0.15s ease'
+  },
+  sidebarCollapsed: {
+    width: '56px'
+  },
+  railHeader: {
+    padding: '10px 12px 6px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between'
   },
   cycleInfoCard: {
-    margin: '12px 14px',
+    margin: '6px 10px 10px',
     padding: '10px 12px',
-    backgroundColor: 'rgba(255,255,255,0.07)',
-    borderRadius: '6px',
-    borderLeft: '3px solid #E8B84B'
+    backgroundColor: '#FFFFFF',
+    borderRadius: '8px',
+    border: '1px solid #EDEBE9',
+    borderLeft: '3px solid #742774',
+    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)'
   },
   navMenu: {
     flex: 1,
     overflowY: 'auto',
-    padding: '12px 8px',
+    padding: '4px 8px',
     display: 'flex',
     flexDirection: 'column',
-    gap: '4px'
+    gap: '2px'
   },
   navItem: {
+    position: 'relative',
     display: 'flex',
     alignItems: 'center',
     gap: '12px',
-    padding: '10px 12px',
+    padding: '9px 12px',
     borderRadius: '6px',
-    color: '#DCE4EC',
+    color: '#424242',
     textDecoration: 'none',
     cursor: 'pointer',
-    fontSize: '14px',
+    fontSize: '13.5px',
     fontWeight: 500,
-    transition: 'all 0.2s ease',
+    transition: 'background-color 0.15s ease, color 0.15s ease',
     ':hover': {
-      backgroundColor: 'rgba(255,255,255,0.1)',
-      color: '#ffffff'
+      backgroundColor: '#F3EDF7',
+      color: '#242424'
     }
   },
   navItemActive: {
-    backgroundColor: '#004C97 !important',
-    color: '#ffffff !important',
-    fontWeight: '600'
+    backgroundColor: '#FFFFFF !important',
+    color: '#742774 !important',
+    fontWeight: 600,
+    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.06)',
+    borderLeft: '3px solid #742774'
+  },
+  divider: {
+    height: '1px',
+    backgroundColor: '#EDEBE9',
+    margin: '8px 10px'
   },
   userFooter: {
-    padding: '14px 16px',
-    borderTop: '1px solid rgba(255,255,255,0.1)',
+    padding: '12px 14px',
+    borderTop: '1px solid #EDEBE9',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: 'rgba(0,0,0,0.15)'
-  },
-  mainContent: {
-    flex: 1,
-    display: 'flex',
-    flexDirection: 'column',
-    overflow: 'hidden'
-  },
-  topHeader: {
-    height: '60px',
-    backgroundColor: '#ffffff',
-    borderBottom: '1px solid #E0E4E8',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: '0 24px',
-    boxShadow: '0 1px 3px rgba(0,0,0,0.05)'
+    backgroundColor: '#F5F4F3'
   },
   contentBody: {
     flex: 1,
-    padding: '24px',
-    overflowY: 'auto'
+    padding: '24px 28px',
+    overflowY: 'auto',
+    background: 'linear-gradient(135deg, #F5EEF8 0%, #FAF5FC 38%, #FDF4FA 72%, #F7F2FA 100%)'
   }
 })
 
@@ -141,101 +189,154 @@ export default function AppShell() {
   const location = useLocation()
   const { user, logout, isDemoMode } = useAuthContext()
   const { selectedCycleId, currentStage } = useCycleContext()
+  const [collapsed, setCollapsed] = useState(false)
 
-  const navItems = [
+  const primaryNav = [
     { label: 'Overview Dashboard', path: '/dashboard', icon: <DataPie24Regular /> },
     { label: 'Budget Cycles', path: '/cycles', icon: <Clock24Regular /> },
     { label: 'Vendor & Service Register', path: `/cycles/${selectedCycleId}/vendors`, icon: <BuildingBank24Regular /> },
     { label: 'Cost Planning & Tax', path: `/cycles/${selectedCycleId}/costlines`, icon: <Money24Regular /> },
-    { label: 'Finance Workbench', path: `/cycles/${selectedCycleId}/finance`, icon: <DocumentCheckmark24Regular />, badge: 'Finance Gate' },
+    { label: 'Finance Workbench', path: `/cycles/${selectedCycleId}/finance`, icon: <DocumentCheckmark24Regular />, badge: 'Gate' },
     { label: 'Department Submissions', path: `/cycles/${selectedCycleId}/departments/1`, icon: <PeopleTeam24Regular /> },
     { label: 'New Proposals & ROI', path: `/cycles/${selectedCycleId}/proposals`, icon: <Lightbulb24Regular /> },
-    { label: 'Challenge & Scenarios', path: `/cycles/${selectedCycleId}/scenarios`, icon: <TargetArrow24Regular /> },
+    { label: 'Challenge & Scenarios', path: `/cycles/${selectedCycleId}/scenarios`, icon: <TargetArrow24Regular /> }
+  ]
+
+  const governanceNav = [
     { label: 'SIEM Audit Trail', path: `/cycles/${selectedCycleId}/audit`, icon: <History24Regular /> },
     { label: 'Governance & Admin', path: '/admin', icon: <Settings24Regular /> }
   ]
 
+  const renderNavItem = (item: { label: string; path: string; icon: React.ReactNode; badge?: string }) => {
+    const isActive = location.pathname.startsWith(item.path.split('?')[0])
+    return (
+      <Tooltip key={item.path} content={item.label} relationship="label" positioning="after">
+        <div
+          className={`${styles.navItem} ${isActive ? styles.navItemActive : ''}`}
+          onClick={() => navigate(item.path)}
+        >
+          <span style={{ display: 'flex', color: isActive ? '#742774' : '#616161' }}>{item.icon}</span>
+          {!collapsed && (
+            <>
+              <span style={{ flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {item.label}
+              </span>
+              {item.badge && (
+                <Badge size="small" appearance="tint" style={{ backgroundColor: '#F4EBF7', color: '#742774' }}>
+                  {item.badge}
+                </Badge>
+              )}
+            </>
+          )}
+        </div>
+      </Tooltip>
+    )
+  }
+
   return (
-    <div className={styles.container}>
-      {/* NCBA Branded Left Sidebar */}
-      <aside className={styles.sidebar}>
-        <div className={styles.brandHeader}>
-          <div className={styles.logoIcon}>N</div>
-          <div className={styles.brandTitle}>
-            <Subtitle2 style={{ color: '#ffffff', fontWeight: 600 }}>NCBA Bank</Subtitle2>
-            <Caption1 style={{ color: '#E8B84B' }}>OPEX Planning Platform</Caption1>
+    <div className={styles.shell}>
+      {/* Power Apps Style Top Header Bar */}
+      <header className={styles.topBar}>
+        <div className={styles.topLeft}>
+          <GridDots24Regular style={{ color: '#424242', cursor: 'pointer' }} />
+          <div className={styles.appLogoBadge}>P</div>
+          <Subtitle2 style={{ color: '#242424', fontWeight: 600 }}>NCBA Budget Platform</Subtitle2>
+
+          <div className={styles.searchBox} onClick={() => navigate(`/cycles/${selectedCycleId}/costlines`)} style={{ cursor: 'pointer', marginLeft: 16 }}>
+            <Search20Regular style={{ color: '#742774' }} />
+            <span>Search vendors, services, or cost lines...</span>
           </div>
         </div>
 
-        {/* Active Cycle Status Card */}
-        <div className={styles.cycleInfoCard}>
-          <Caption1 style={{ color: '#A0B2C6', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Active Planning Cycle</Caption1>
-          <div style={{ fontWeight: 600, color: '#ffffff', marginTop: 2 }}>FY2027 OPEX Budget</div>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 6 }}>
-            <Badge appearance="filled" color="brand" style={{ backgroundColor: '#004C97' }}>
-              Stage {currentStage ?? 2}: Validation
-            </Badge>
-          </div>
-        </div>
-
-        {/* Navigation Items */}
-        <nav className={styles.navMenu}>
-          {navItems.map((item) => {
-            const isActive = location.pathname.startsWith(item.path.split('?')[0])
-            return (
-              <div
-                key={item.path}
-                className={`${styles.navItem} ${isActive ? styles.navItemActive : ''}`}
-                onClick={() => navigate(item.path)}
-              >
-                {item.icon}
-                <span style={{ flex: 1 }}>{item.label}</span>
-                {item.badge && (
-                  <Badge size="small" appearance="tint" color="warning">
-                    {item.badge}
-                  </Badge>
-                )}
-              </div>
-            )
-          })}
-        </nav>
-
-        {/* User Identity Footer */}
-        <div className={styles.userFooter}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <Avatar name={user?.name ?? 'Admin User'} size={32} color="colorful" />
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <span style={{ fontSize: 13, fontWeight: 600, color: '#ffffff' }}>{user?.name ?? 'Head of CS'}</span>
-              <span style={{ fontSize: 11, color: '#A0B2C6' }}>Commercial Services</span>
+        <div className={styles.topRight}>
+          <div className={styles.envPill}>
+            <Globe20Regular style={{ color: '#616161' }} />
+            <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.15 }}>
+              <span style={{ fontSize: 10, color: '#616161' }}>Environment</span>
+              <span style={{ fontWeight: 600, fontSize: 12 }}>NCBA Group PLC (default)</span>
             </div>
           </div>
-          <Tooltip content="Sign Out" relationship="label">
-            <Button appearance="subtle" icon={<SignOut24Regular style={{ color: '#DCE4EC' }} />} onClick={logout} />
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, backgroundColor: '#F4EBF7', padding: '4px 10px', borderRadius: '6px', border: '1px solid #E5D1EC' }}>
+            <Clock24Regular style={{ color: '#742774', fontSize: 16 }} />
+            <CountdownTimer />
+          </div>
+
+          {isDemoMode ? (
+            <Badge appearance="tint" color="warning">Demo Preview (SSO Disabled)</Badge>
+          ) : (
+            <Badge appearance="tint" color="success">Azure AD</Badge>
+          )}
+
+          <Tooltip content="Governance & Admin" relationship="label">
+            <Button appearance="subtle" size="small" icon={<Settings24Regular />} onClick={() => navigate('/admin')} />
           </Tooltip>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ fontSize: 13, color: '#242424', fontWeight: 500 }}>{user?.name ?? 'Timothy Muthama'}</span>
+            <Avatar name={user?.name ?? 'Timothy Muthama'} size={28} color="plum" />
+          </div>
         </div>
-      </aside>
+      </header>
 
-      {/* Main Workspace */}
-      <div className={styles.mainContent}>
-        {/* Top Header Bar */}
-        <header className={styles.topHeader}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <Subtitle2 style={{ color: '#002B54' }}>Commercial Services • Technology & Operations Budget</Subtitle2>
+      {/* Main Body: Left Navigation Rail + Ambient Pastel Canvas */}
+      <div className={styles.workspace}>
+        <aside className={`${styles.sidebar} ${collapsed ? styles.sidebarCollapsed : ''}`}>
+          <div className={styles.railHeader}>
+            <Tooltip content={collapsed ? 'Expand navigation' : 'Collapse navigation'} relationship="label">
+              <Button
+                appearance="subtle"
+                size="small"
+                icon={<Navigation24Regular style={{ color: '#424242' }} />}
+                onClick={() => setCollapsed(!collapsed)}
+              />
+            </Tooltip>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#EFF6FC', padding: '6px 14px', borderRadius: '6px', border: '1px solid #C7E0F4' }}>
-              <Clock24Regular style={{ color: '#004C97' }} />
-              <CountdownTimer />
+
+          {!collapsed && (
+            <div className={styles.cycleInfoCard}>
+              <Caption1 style={{ color: '#616161', textTransform: 'uppercase', letterSpacing: '0.5px', fontSize: 10 }}>
+                Active Planning Cycle
+              </Caption1>
+              <div style={{ fontWeight: 600, color: '#242424', fontSize: 13, marginTop: 2 }}>
+                FY2027 OPEX Budget
+              </div>
+              <div style={{ marginTop: 6 }}>
+                <Badge
+                  appearance="tint"
+                  size="small"
+                  style={{ backgroundColor: '#F4EBF7', color: '#742774', fontWeight: 600 }}
+                >
+                  Stage {currentStage ?? 2}: Validation
+                </Badge>
+              </div>
             </div>
-            {isDemoMode ? (
-              <Badge appearance="tint" color="warning">Demo Preview Mode (SSO Disabled)</Badge>
-            ) : (
-              <Badge appearance="tint" color="success">Azure AD Authenticated</Badge>
-            )}
-          </div>
-        </header>
+          )}
 
-        {/* Page Content Body */}
+          <nav className={styles.navMenu}>
+            {primaryNav.map(renderNavItem)}
+            <div className={styles.divider} />
+            {governanceNav.map(renderNavItem)}
+          </nav>
+
+          <div className={styles.userFooter}>
+            {!collapsed && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, overflow: 'hidden' }}>
+                <Avatar name={user?.name ?? 'Demo User'} size={28} color="plum" />
+                <div style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+                  <span style={{ fontSize: 12.5, fontWeight: 600, color: '#242424', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
+                    {user?.name ?? 'Head of CS'}
+                  </span>
+                  <span style={{ fontSize: 11, color: '#616161' }}>Commercial Services</span>
+                </div>
+              </div>
+            )}
+            <Tooltip content="Sign Out" relationship="label">
+              <Button appearance="subtle" size="small" icon={<SignOut24Regular style={{ color: '#616161' }} />} onClick={logout} />
+            </Tooltip>
+          </div>
+        </aside>
+
         <main className={styles.contentBody}>
           <Outlet />
         </main>

@@ -24,6 +24,7 @@ import {
 } from '@fluentui/react-icons'
 import PageHeader from '@/components/shared/PageHeader'
 import { useVendors } from '@/hooks/useVendors'
+import { SEED_VENDORS } from '@/data/seedData'
 
 export default function VendorRegisterPage() {
   const [searchTerm, setSearchTerm] = useState('')
@@ -34,56 +35,9 @@ export default function VendorRegisterPage() {
 
   const { data: vendorData, isLoading } = useVendors()
 
-  // Demo fallback
+  // Seeded fallback
   const rawVendors = Array.isArray(vendorData) ? vendorData : (vendorData as any)?.items
-  const vendors: any[] = rawVendors?.length ? rawVendors : [
-    {
-      id: 1,
-      vendorName: 'Microsoft Ireland Operations Limited',
-      sapVendorNumber: '1000452',
-      country: 'Ireland',
-      status: 'Active',
-      serviceCount: 6,
-      services: [
-        { id: 101, serviceName: 'Microsoft 365 E5 Enterprise Licences', category: 'Productivity & Collaboration', shortDescription: 'Core enterprise cloud suite, Exchange Online, Teams, and Defender' },
-        { id: 102, serviceName: 'Azure Cloud Infrastructure Consumption', category: 'Cloud Infrastructure', shortDescription: 'Production and DR cloud hosting for DFS and Analytics' }
-      ]
-    },
-    {
-      id: 2,
-      vendorName: 'Oracle Corporation Kenya Ltd',
-      sapVendorNumber: '1000889',
-      country: 'Kenya',
-      status: 'Active',
-      serviceCount: 4,
-      services: [
-        { id: 201, serviceName: 'Oracle Exadata Database Maintenance (AMC)', category: 'Core Infrastructure', shortDescription: 'Hardware and software support for mission-critical core banking databases' }
-      ]
-    },
-    {
-      id: 3,
-      vendorName: 'Safaricom PLC',
-      sapVendorNumber: '1000120',
-      country: 'Kenya',
-      status: 'Active',
-      serviceCount: 5,
-      services: [
-        { id: 301, serviceName: 'Corporate Dedicated Internet & MPLS WAN', category: 'Telecommunications', shortDescription: 'Primary branch connectivity, ATM data lines, and internet breakouts' },
-        { id: 302, serviceName: 'Bulk SMS Gateway & USSD Banking', category: 'Digital Channels', shortDescription: 'OTP delivery, transactional alert notifications, and USSD mobile banking' }
-      ]
-    },
-    {
-      id: 4,
-      vendorName: 'Finastra International Banking Systems',
-      sapVendorNumber: '1002341',
-      country: 'United Kingdom',
-      status: 'Active',
-      serviceCount: 3,
-      services: [
-        { id: 401, serviceName: 'Trade Finance & Lending Solution Maintenance', category: 'Core Banking', shortDescription: 'Enterprise trade innovation platform support and regulatory patch updates' }
-      ]
-    }
-  ]
+  const vendors: any[] = rawVendors?.length ? rawVendors : SEED_VENDORS
 
   const filtered = vendors.filter((v: any) =>
     v.vendorName.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -99,7 +53,7 @@ export default function VendorRegisterPage() {
           <Button
             appearance="primary"
             icon={<Add24Regular />}
-            style={{ backgroundColor: '#004C97' }}
+            style={{ backgroundColor: '#742774' }}
             onClick={() => setIsAddOpen(true)}
           >
             Add New Vendor
@@ -128,8 +82,8 @@ export default function VendorRegisterPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <BuildingBank24Regular style={{ color: '#004C97' }} />
-                  <Subtitle1 style={{ color: '#002B54', fontWeight: 600 }}>{vendor.vendorName}</Subtitle1>
+                  <BuildingBank24Regular style={{ color: '#742774' }} />
+                  <Subtitle1 style={{ color: '#242424', fontWeight: 600 }}>{vendor.vendorName}</Subtitle1>
                   <Badge appearance="tint" color={vendor.status === 'Active' ? 'success' : 'warning'}>
                     {vendor.status}
                   </Badge>
@@ -151,7 +105,7 @@ export default function VendorRegisterPage() {
                 {vendor.services?.map((svc: any) => (
                   <div key={svc.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 12px', background: '#F8FAFC', borderRadius: 4 }}>
                     <div>
-                      <span style={{ fontWeight: 600, color: '#002B54', fontSize: 13 }}>{svc.serviceName}</span>
+                      <span style={{ fontWeight: 600, color: '#242424', fontSize: 13 }}>{svc.serviceName}</span>
                       <p style={{ margin: '2px 0 0 0', fontSize: 12, color: '#666' }}>{svc.shortDescription}</p>
                     </div>
                     <Badge appearance="tint" color="informative" style={{ alignSelf: 'center' }}>
@@ -183,7 +137,7 @@ export default function VendorRegisterPage() {
             </DialogContent>
             <DialogActions>
               <Button appearance="secondary" onClick={() => setIsAddOpen(false)}>Cancel</Button>
-              <Button appearance="primary" style={{ backgroundColor: '#004C97' }} onClick={() => setIsAddOpen(false)}>Save Vendor</Button>
+              <Button appearance="primary" style={{ backgroundColor: '#742774' }} onClick={() => setIsAddOpen(false)}>Save Vendor</Button>
             </DialogActions>
           </DialogBody>
         </DialogSurface>

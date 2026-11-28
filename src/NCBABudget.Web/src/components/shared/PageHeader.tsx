@@ -24,7 +24,7 @@ export function PageHeader({ title, subtitle, actions, breadcrumb }: PageHeaderP
             {breadcrumb}
           </Text>
         )}
-        <Text as="h1" size={700} weight="semibold" style={{ color: '#004C97', margin: 0 }}>
+        <Text as="h1" size={700} weight="semibold" style={{ color: '#242424', margin: 0 }}>
           {title}
         </Text>
         {subtitle && (

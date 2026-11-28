@@ -122,23 +122,9 @@ using (var scope = app.Services.CreateScope())
                     "The application will continue but all data operations will fail until the " +
                     "database is reachable.");
             }
-            else if (!db.Departments.Any())
+            else
             {
-                db.Departments.AddRange(
-                    new NCBABudget.API.Models.Department { Name = "Commercial Services",                  Code = "CS",        HeadUserId = "user-cs-head"   },
-                    new NCBABudget.API.Models.Department { Name = "Technology Architecture",              Code = "TECH-ARCH", HeadUserId = "user-tech-head" },
-                    new NCBABudget.API.Models.Department { Name = "IT Operations & Infrastructure",       Code = "OPS-INFRA", HeadUserId = "user-ops-head"  },
-                    new NCBABudget.API.Models.Department { Name = "Enterprise Portfolio Management (EPM)", Code = "EPM",       HeadUserId = "user-epm-head"  },
-                    new NCBABudget.API.Models.Department { Name = "Data Management Office (DMO)",         Code = "DMO",       HeadUserId = "user-dmo-head"  }
-                );
-                db.TaxTreatments.AddRange(
-                    new NCBABudget.API.Models.TaxTreatment { Country = "Kenya",          TreatmentCode = "VAT-16", Description = "Kenya Standard VAT (16%)",                              Rate = 16.0m                       },
-                    new NCBABudget.API.Models.TaxTreatment { Country = "Kenya",          TreatmentCode = "WHT-5",  Description = "Kenya Professional Services Withholding (5%)",          Rate = 5.0m,  IsWithholding = true },
-                    new NCBABudget.API.Models.TaxTreatment { Country = "Kenya",          TreatmentCode = "WHT-20", Description = "Kenya Maintenance / Exported Services Withholding (20%)", Rate = 20.0m, IsWithholding = true },
-                    new NCBABudget.API.Models.TaxTreatment { Country = "United Kingdom", TreatmentCode = "DTA-UK", Description = "UK Double Taxation Agreement",                          Rate = 0.0m,  IsDta         = true }
-                );
-                await db.SaveChangesAsync();
-                logger.LogInformation("✅  Reference seed data loaded (departments + tax treatments).");
+                await NCBABudget.API.Data.SeedData.InitializeAsync(db, logger);
             }
         }
         catch (Exception ex)

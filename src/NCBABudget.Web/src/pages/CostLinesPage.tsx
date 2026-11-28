@@ -16,6 +16,7 @@ import {
 } from '@fluentui/react-icons'
 import PageHeader from '@/components/shared/PageHeader'
 import { useCostLines } from '@/hooks/useCostLines'
+import { SEED_COST_LINES } from '@/data/seedData'
 
 export default function CostLinesPage() {
   const [searchTerm, setSearchTerm] = useState('')
@@ -23,90 +24,9 @@ export default function CostLinesPage() {
 
   const { data: costLineData, isLoading } = useCostLines('1')
 
-  // Demo fallback lines matching the concept paper 10-column format
+  // Seeded fallback lines
   const rawItems = Array.isArray(costLineData) ? costLineData : (costLineData as any)?.items
-  const lines: any[] = rawItems?.length ? rawItems : [
-    {
-      id: 1,
-      vendorName: 'Microsoft Ireland Operations',
-      sapVendorNumber: '1000452',
-      projectOwner: 'Head of Infrastructure',
-      departmentName: 'IT Operations & Infrastructure',
-      country: 'Ireland',
-      serviceName: 'Microsoft 365 E5 Licences (Annual Subscription)',
-      pricingBasis: 'Contracted',
-      cpiPct: 0,
-      baseCost: 8500000,
-      taxTreatmentCode: 'WHT-20 (DTA Treated)',
-      taxAmount: 0,
-      totalCostInclTax: 8500000,
-      currency: 'USD',
-      fxRate: 130.0,
-      costInKes: 1105000000,
-      financeStatus: 'Validated',
-      evidenceUrl: 'https://ariba.ncbagroup.com/contracts/M365-2026.pdf'
-    },
-    {
-      id: 2,
-      vendorName: 'Oracle Corporation Kenya Ltd',
-      sapVendorNumber: '1000889',
-      projectOwner: 'Head of Core Banking',
-      departmentName: 'Core Banking & Enterprise Apps',
-      country: 'Kenya',
-      serviceName: 'Oracle Exadata Database Annual Maintenance (AMC)',
-      pricingBasis: 'CPI',
-      cpiPct: 3.0,
-      baseCost: 720000000,
-      taxTreatmentCode: 'VAT-16 (Standard)',
-      taxAmount: 115200000,
-      totalCostInclTax: 835200000,
-      currency: 'KES',
-      fxRate: 1.0,
-      costInKes: 835200000,
-      financeStatus: 'Validated',
-      evidenceUrl: 'https://ariba.ncbagroup.com/contracts/ORA-2026-AMC.pdf'
-    },
-    {
-      id: 3,
-      vendorName: 'Safaricom PLC',
-      sapVendorNumber: '1000120',
-      projectOwner: 'Head of Digital Channels',
-      departmentName: 'Digital Financial Services',
-      country: 'Kenya',
-      serviceName: 'Bulk SMS Banking & USSD Gateway Delivery',
-      pricingBasis: 'CPI',
-      cpiPct: 3.0,
-      baseCost: 350000000,
-      taxTreatmentCode: 'VAT-16 (Standard)',
-      taxAmount: 56000000,
-      totalCostInclTax: 406000000,
-      currency: 'KES',
-      fxRate: 1.0,
-      costInKes: 406000000,
-      financeStatus: 'Pending',
-      evidenceUrl: 'https://ariba.ncbagroup.com/pos/PO-889021.pdf'
-    },
-    {
-      id: 4,
-      vendorName: 'Finastra International Banking Systems',
-      sapVendorNumber: '1002341',
-      projectOwner: 'Head of Trade & Lending',
-      departmentName: 'Corporate Banking Systems',
-      country: 'United Kingdom',
-      serviceName: 'Trade Innovation Platform 24/7 Production Support',
-      pricingBasis: 'Fixed',
-      cpiPct: 0,
-      baseCost: 1200000,
-      taxTreatmentCode: 'WHT-5 (Professional)',
-      taxAmount: 60000,
-      totalCostInclTax: 1260000,
-      currency: 'EUR',
-      fxRate: 142.0,
-      costInKes: 178920000,
-      financeStatus: 'Pending',
-      evidenceUrl: 'https://ariba.ncbagroup.com/contracts/FIN-TI-2026.pdf'
-    }
-  ]
+  const lines: any[] = rawItems?.length ? rawItems : SEED_COST_LINES
 
   const formatKes = (val: number) => {
     if (val >= 1000000000) return `KES ${(val / 1000000000).toFixed(2)}B`
@@ -127,7 +47,7 @@ export default function CostLinesPage() {
         title="Cost Planning & Tax Calculation"
         subtitle="10-column master budget workbook • Price basis (CPI/Fixed/Contracted), tax matrix, and KES conversion."
         actions={
-          <Button appearance="primary" icon={<ArrowDownload24Regular />} style={{ backgroundColor: '#004C97' }}>
+          <Button appearance="primary" icon={<ArrowDownload24Regular />} style={{ backgroundColor: '#742774' }}>
             Export to Excel (.xlsx)
           </Button>
         }
@@ -163,7 +83,7 @@ export default function CostLinesPage() {
       <Card style={{ padding: 0, overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12, minWidth: 1200 }}>
           <thead>
-            <tr style={{ backgroundColor: '#002B54', color: '#ffffff', textAlign: 'left' }}>
+            <tr style={{ backgroundColor: '#242424', color: '#ffffff', textAlign: 'left' }}>
               <th style={{ padding: '10px 8px' }}>#</th>
               <th style={{ padding: '10px 8px' }}>Vendor Name</th>
               <th style={{ padding: '10px 8px' }}>Vendor #</th>
@@ -182,7 +102,7 @@ export default function CostLinesPage() {
             {filtered.map((line: any, idx: number) => (
               <tr key={line.id} style={{ borderBottom: '1px solid #EBEBEB', backgroundColor: idx % 2 === 0 ? '#FFFFFF' : '#F9FBFC' }}>
                 <td style={{ padding: '10px 8px', color: '#888' }}>{idx + 1}</td>
-                <td style={{ padding: '10px 8px', fontWeight: 600, color: '#002B54' }}>{line.vendorName}</td>
+                <td style={{ padding: '10px 8px', fontWeight: 600, color: '#242424' }}>{line.vendorName}</td>
                 <td style={{ padding: '10px 8px', fontFamily: 'monospace' }}>{line.sapVendorNumber}</td>
                 <td style={{ padding: '10px 8px' }}>
                   <div style={{ fontWeight: 500 }}>{line.projectOwner}</div>
@@ -202,7 +122,7 @@ export default function CostLinesPage() {
                   {line.totalCostInclTax.toLocaleString()}
                 </td>
                 <td style={{ padding: '10px 8px', fontWeight: 600 }}>{line.currency}</td>
-                <td style={{ padding: '10px 8px', textAlign: 'right', fontWeight: 700, color: '#004C97' }}>
+                <td style={{ padding: '10px 8px', textAlign: 'right', fontWeight: 700, color: '#742774' }}>
                   {formatKes(line.costInKes)}
                 </td>
                 <td style={{ padding: '10px 8px', textAlign: 'center' }}>

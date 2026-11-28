@@ -81,7 +81,7 @@ export default function DepartmentPage() {
             <Button
               appearance="primary"
               icon={<Send24Regular />}
-              style={{ backgroundColor: '#004C97' }}
+              style={{ backgroundColor: '#742774' }}
               onClick={() => alert('Department submission attested and locked for Stage 2 Commercial review.')}
             >
               Attest & Submit Department
@@ -91,15 +91,15 @@ export default function DepartmentPage() {
       />
 
       {/* Submission Status Card */}
-      <Card style={{ padding: 18, borderLeft: '5px solid #004C97' }}>
+      <Card style={{ padding: 18, borderLeft: '5px solid #742774' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div>
-            <Subtitle2 style={{ color: '#002B54' }}>Department Submission Status</Subtitle2>
+            <Subtitle2 style={{ color: '#242424' }}>Department Submission Status</Subtitle2>
             <Caption1 style={{ color: '#666' }}>
               Once attested by the Department Head, edit access locks and proposals transfer to Commercial Services.
             </Caption1>
           </div>
-          <Badge appearance="filled" color="brand" style={{ backgroundColor: '#004C97' }}>
+          <Badge appearance="filled" color="brand" style={{ backgroundColor: '#742774' }}>
             {sub.status}
           </Badge>
         </div>
@@ -108,15 +108,15 @@ export default function DepartmentPage() {
       {/* Proposals Section */}
       <Card style={{ padding: 20 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-          <Subtitle1 style={{ color: '#002B54' }}>Proposed New / Changed Services ({sub.proposals?.length ?? 0})</Subtitle1>
-          <Button appearance="primary" icon={<Lightbulb24Regular />} style={{ backgroundColor: '#004C97' }} onClick={() => navigate('/cycles/1/proposals')}>
+          <Subtitle1 style={{ color: '#242424' }}>Proposed New / Changed Services ({sub.proposals?.length ?? 0})</Subtitle1>
+          <Button appearance="primary" icon={<Lightbulb24Regular />} style={{ backgroundColor: '#742774' }} onClick={() => navigate('/cycles/1/proposals')}>
             Create New Proposal
           </Button>
         </div>
 
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
           <thead>
-            <tr style={{ backgroundColor: '#F0F4F8', textAlign: 'left', color: '#002B54' }}>
+            <tr style={{ backgroundColor: '#F7F3FA', textAlign: 'left', color: '#242424' }}>
               <th style={{ padding: '10px 8px' }}>Service Name</th>
               <th style={{ padding: '10px 8px' }}>Vendor Suggestion</th>
               <th style={{ padding: '10px 8px', textAlign: 'right' }}>Cost Estimate</th>
@@ -128,7 +128,7 @@ export default function DepartmentPage() {
           <tbody>
             {sub.proposals?.map((p: any) => (
               <tr key={p.id} style={{ borderBottom: '1px solid #E0E4E8' }}>
-                <td style={{ padding: '12px 8px', fontWeight: 600, color: '#002B54' }}>{p.serviceName}</td>
+                <td style={{ padding: '12px 8px', fontWeight: 600, color: '#242424' }}>{p.serviceName}</td>
                 <td style={{ padding: '12px 8px' }}>{p.suggestedVendor}</td>
                 <td style={{ padding: '12px 8px', textAlign: 'right', fontWeight: 600 }}>{p.currency} {p.costEstimate.toLocaleString()}</td>
                 <td style={{ padding: '12px 8px' }}>
@@ -162,7 +162,7 @@ export default function DepartmentPage() {
             </DialogContent>
             <DialogActions>
               <Button appearance="secondary" onClick={() => setIsDelegateModalOpen(false)}>Cancel</Button>
-              <Button appearance="primary" style={{ backgroundColor: '#004C97' }} onClick={() => { alert('Delegate appointed via Entra ID directory.'); setIsDelegateModalOpen(false); }}>
+              <Button appearance="primary" style={{ backgroundColor: '#742774' }} onClick={() => { alert('Delegate appointed via Entra ID directory.'); setIsDelegateModalOpen(false); }}>
                 Save Delegate
               </Button>
             </DialogActions>

@@ -32,11 +32,13 @@ function LoginPage() {
     return <Navigate to="/dashboard" replace />
   }
   return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', background: '#004C97' }}>
-      <div style={{ background: 'white', borderRadius: 8, padding: 40, textAlign: 'center', maxWidth: 420, boxShadow: '0 10px 30px rgba(0,0,0,0.2)' }}>
-        <img src="/ncba-logo.svg" alt="NCBA" style={{ height: 60, marginBottom: 24 }} />
-        <h2 style={{ color: '#004C97', marginBottom: 8 }}>NCBA Budget Planning Platform</h2>
-        <p style={{ color: '#666', marginBottom: 24 }}>Explore the budget workflow in Demo Mode or configure Azure AD SSO</p>
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', background: 'linear-gradient(135deg, #F5EEF8 0%, #EFE2F7 45%, #FDECF7 100%)' }}>
+      <div style={{ background: '#FFFFFF', borderRadius: 16, padding: 40, textAlign: 'center', maxWidth: 440, border: '1px solid #EDEBE9', boxShadow: '0 8px 32px rgba(116, 39, 116, 0.12)' }}>
+        <div style={{ width: 52, height: 52, borderRadius: 12, background: 'linear-gradient(135deg, #742774 0%, #A4267C 100%)', color: '#FFFFFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 22, marginBottom: 20, boxShadow: '0 4px 12px rgba(116, 39, 116, 0.25)' }}>
+          P
+        </div>
+        <h2 style={{ color: '#242424', marginBottom: 8, fontWeight: 600 }}>NCBA Budget Planning Platform</h2>
+        <p style={{ color: '#616161', marginBottom: 24, fontSize: 14 }}>Explore the budget workflow in Demo Mode or configure Azure AD SSO</p>
         <SignInButton />
       </div>
     </div>
@@ -57,14 +59,15 @@ function SignInButton() {
       <button
         onClick={handleDemoLogin}
         style={{
-          background: '#004C97',
+          background: 'linear-gradient(90deg, #742774 0%, #A4267C 100%)',
           color: 'white',
           border: 'none',
-          borderRadius: 4,
+          borderRadius: 6,
           padding: '12px 24px',
           fontSize: 15,
           fontWeight: 600,
           cursor: 'pointer',
+          boxShadow: '0 2px 8px rgba(116, 39, 116, 0.28)',
         }}
       >
         Continue to App (Demo / Workflow Preview)

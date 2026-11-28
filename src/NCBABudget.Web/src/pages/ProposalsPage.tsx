@@ -50,7 +50,7 @@ export default function ProposalsPage() {
 
       <form onSubmit={handleSubmit}>
         <Card style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 18 }}>
-          <Subtitle1 style={{ color: '#002B54' }}>1. Service Identity & Commercial Estimate</Subtitle1>
+          <Subtitle1 style={{ color: '#242424' }}>1. Service Identity & Commercial Estimate</Subtitle1>
 
           <Field label="Service Name" required>
             <Input
@@ -99,7 +99,7 @@ export default function ProposalsPage() {
                   key={p}
                   type="button"
                   appearance={priority === p ? 'primary' : 'outline'}
-                  style={{ backgroundColor: priority === p ? '#004C97' : undefined }}
+                  style={{ backgroundColor: priority === p ? '#742774' : undefined }}
                   onClick={() => setPriority(p)}
                 >
                   {p} Have
@@ -109,7 +109,7 @@ export default function ProposalsPage() {
           </Field>
 
           <div style={{ borderTop: '1px solid #E0E4E8', paddingTop: 16 }}>
-            <Subtitle1 style={{ color: '#002B54', marginBottom: 12 }}>2. Strategic Justification & Architecture Placement</Subtitle1>
+            <Subtitle1 style={{ color: '#242424', marginBottom: 12 }}>2. Strategic Justification & Architecture Placement</Subtitle1>
 
             <Field label="Enterprise Architecture Domain & System Integrations" required>
               <Textarea
@@ -164,7 +164,7 @@ export default function ProposalsPage() {
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 8 }}>
             <Button appearance="secondary">Cancel</Button>
-            <Button type="submit" appearance="primary" icon={<Save24Regular />} style={{ backgroundColor: '#004C97' }}>
+            <Button type="submit" appearance="primary" icon={<Save24Regular />} style={{ backgroundColor: '#742774' }}>
               Save Draft Proposal
             </Button>
           </div>

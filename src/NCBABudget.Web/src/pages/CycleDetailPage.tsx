@@ -40,7 +40,7 @@ export default function CycleDetailPage() {
         title={`FY2027 OPEX Budget Cycle Workflow`}
         subtitle="End-to-end 9-stage governance timeline • Controlled stage gates"
         actions={
-          <Button appearance="primary" style={{ backgroundColor: '#004C97' }} onClick={() => navigate(`/cycles/${cycleId}/finance`)}>
+          <Button appearance="primary" style={{ backgroundColor: '#742774' }} onClick={() => navigate(`/cycles/${cycleId}/finance`)}>
             Go to Finance Workbench
           </Button>
         }
@@ -52,7 +52,7 @@ export default function CycleDetailPage() {
             key={s.num}
             style={{
               padding: 18,
-              borderLeft: s.status === 'Open' ? '6px solid #004C97' : s.status === 'Closed' ? '6px solid #00A389' : '6px solid #C4D1DE',
+              borderLeft: s.status === 'Open' ? '6px solid #742774' : s.status === 'Closed' ? '6px solid #00A389' : '6px solid #C4D1DE',
               backgroundColor: s.status === 'Open' ? '#FFFFFF' : '#FAFCFF'
             }}
           >
@@ -63,7 +63,7 @@ export default function CycleDetailPage() {
                   height: 36,
                   borderRadius: '50%',
                   backgroundColor: s.status === 'Closed' ? '#E6F8F4' : s.status === 'Open' ? '#E5F0FA' : '#F0F2F5',
-                  color: s.status === 'Closed' ? '#00A389' : s.status === 'Open' ? '#004C97' : '#999',
+                  color: s.status === 'Closed' ? '#00A389' : s.status === 'Open' ? '#742774' : '#999',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -74,8 +74,8 @@ export default function CycleDetailPage() {
                 </div>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <Subtitle2 style={{ color: '#002B54' }}>Stage {s.num}: {s.title}</Subtitle2>
-                    <Badge appearance="filled" color={s.status === 'Open' ? 'brand' : s.status === 'Closed' ? 'success' : 'informative'} style={{ backgroundColor: s.status === 'Open' ? '#004C97' : undefined }}>
+                    <Subtitle2 style={{ color: '#242424' }}>Stage {s.num}: {s.title}</Subtitle2>
+                    <Badge appearance="filled" color={s.status === 'Open' ? 'brand' : s.status === 'Closed' ? 'success' : 'informative'} style={{ backgroundColor: s.status === 'Open' ? '#742774' : undefined }}>
                       {s.status}
                     </Badge>
                   </div>
@@ -89,7 +89,7 @@ export default function CycleDetailPage() {
               </div>
 
               {s.status === 'Open' && (
-                <Button appearance="primary" icon={<ArrowRight24Regular />} style={{ backgroundColor: '#004C97' }} onClick={() => navigate(`/cycles/${cycleId}/costlines`)}>
+                <Button appearance="primary" icon={<ArrowRight24Regular />} style={{ backgroundColor: '#742774' }} onClick={() => navigate(`/cycles/${cycleId}/costlines`)}>
                   Manage Lines
                 </Button>
               )}

@@ -104,7 +104,7 @@ export default function ScenariosPage() {
         actions={
           <div style={{ display: 'flex', gap: 12 }}>
             <Button appearance="outline" icon={<ArrowReset24Regular />}>Reset to Baseline</Button>
-            <Button appearance="primary" icon={<Play24Regular />} style={{ backgroundColor: '#004C97' }} onClick={() => alert('Allocation engine re-computed. Department shares updated.')}>
+            <Button appearance="primary" icon={<Play24Regular />} style={{ backgroundColor: '#742774' }} onClick={() => alert('Allocation engine re-computed. Department shares updated.')}>
               Run Allocation Engine
             </Button>
           </div>
@@ -113,14 +113,14 @@ export default function ScenariosPage() {
 
       {/* Target Ceiling & Gap Banner */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
-        <Card style={{ borderLeft: '4px solid #004C97' }}>
+        <Card style={{ borderLeft: '4px solid #742774' }}>
           <Caption1 style={{ color: '#666' }}>CURRENT SUBMITTED PORTFOLIO</Caption1>
-          <Title3 style={{ color: '#002B54', marginTop: 4 }}>{formatKes(currentTotal)}</Title3>
+          <Title3 style={{ color: '#242424', marginTop: 4 }}>{formatKes(currentTotal)}</Title3>
           <Caption1 style={{ color: '#777', marginTop: 4 }}>15 Departments • 214 Lines</Caption1>
         </Card>
-        <Card style={{ borderLeft: '4px solid #E8B84B' }}>
+        <Card style={{ borderLeft: '4px solid #A4267C' }}>
           <Caption1 style={{ color: '#666' }}>EXECUTIVE CEILING TARGET</Caption1>
-          <Title3 style={{ color: '#004C97', marginTop: 4 }}>{formatKes(targetCeilingKes)}</Title3>
+          <Title3 style={{ color: '#742774', marginTop: 4 }}>{formatKes(targetCeilingKes)}</Title3>
           <Caption1 style={{ color: '#777', marginTop: 4 }}>Set by Group Director (Stage 4)</Caption1>
         </Card>
         <Card style={{ borderLeft: '4px solid #E06D53' }}>
@@ -132,7 +132,7 @@ export default function ScenariosPage() {
 
       {/* Engine Controls Card */}
       <Card style={{ padding: 20 }}>
-        <Subtitle1 style={{ color: '#002B54', marginBottom: 12 }}>Deterministic Allocation Metrics (Head of Commercial Services)</Subtitle1>
+        <Subtitle1 style={{ color: '#242424', marginBottom: 12 }}>Deterministic Allocation Metrics (Head of Commercial Services)</Subtitle1>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 24 }}>
           <div>
             <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>
@@ -158,7 +158,7 @@ export default function ScenariosPage() {
                 setWeightFlexible(Number(e.target.value))
                 setWeightAdditions(100 - Number(e.target.value))
               }}
-              style={{ width: '100%', accentColor: '#004C97' }}
+              style={{ width: '100%', accentColor: '#742774' }}
             />
           </div>
           <div>
@@ -174,12 +174,12 @@ export default function ScenariosPage() {
                 setWeightAdditions(Number(e.target.value))
                 setWeightFlexible(100 - Number(e.target.value))
               }}
-              style={{ width: '100%', accentColor: '#E8B84B' }}
+              style={{ width: '100%', accentColor: '#A4267C' }}
             />
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 16, padding: '10px 14px', backgroundColor: '#F0F4F8', borderRadius: 6 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 16, padding: '10px 14px', backgroundColor: '#F7F3FA', borderRadius: 6 }}>
           <ShieldCheckmark24Regular style={{ color: '#00A389' }} />
           <Caption1 style={{ color: '#333' }}>
             <strong>Protected Spend Locked:</strong> Contractual minimums, regulatory/security controls, and Finance-confirmed unpaid obligations are exempt from percentage cuts.
@@ -191,19 +191,19 @@ export default function ScenariosPage() {
       <Card style={{ padding: 20 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
           <div>
-            <Subtitle1 style={{ color: '#002B54' }}>Department Target Allocation (3-Day Turnaround)</Subtitle1>
+            <Subtitle1 style={{ color: '#242424' }}>Department Target Allocation (3-Day Turnaround)</Subtitle1>
             <Caption1 style={{ color: '#666' }}>
               Departments with larger discretionary additions bear a proportionally higher share of cuts.
             </Caption1>
           </div>
-          <Button appearance="primary" style={{ backgroundColor: '#004C97' }} onClick={() => alert('Targets published to all 15 Department Heads. 3-day countdown initiated.')}>
+          <Button appearance="primary" style={{ backgroundColor: '#742774' }} onClick={() => alert('Targets published to all 15 Department Heads. 3-day countdown initiated.')}>
             Publish Department Targets
           </Button>
         </div>
 
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
           <thead>
-            <tr style={{ backgroundColor: '#F0F4F8', textAlign: 'left', color: '#002B54' }}>
+            <tr style={{ backgroundColor: '#F7F3FA', textAlign: 'left', color: '#242424' }}>
               <th style={{ padding: '10px 8px' }}>Department</th>
               <th style={{ padding: '10px 8px', textAlign: 'right' }}>Flexible Spend</th>
               <th style={{ padding: '10px 8px', textAlign: 'right' }}>Proposed Additions</th>
@@ -217,16 +217,16 @@ export default function ScenariosPage() {
           <tbody>
             {deptAllocations.map((d, i) => (
               <tr key={i} style={{ borderBottom: '1px solid #E0E4E8' }}>
-                <td style={{ padding: '12px 8px', fontWeight: 600, color: '#002B54' }}>{d.deptName}</td>
+                <td style={{ padding: '12px 8px', fontWeight: 600, color: '#242424' }}>{d.deptName}</td>
                 <td style={{ padding: '12px 8px', textAlign: 'right', fontFamily: 'monospace' }}>{formatKes(d.flexibleSpend)}</td>
-                <td style={{ padding: '12px 8px', textAlign: 'right', fontFamily: 'monospace', color: '#004C97' }}>{formatKes(d.proposedAdditions)}</td>
+                <td style={{ padding: '12px 8px', textAlign: 'right', fontFamily: 'monospace', color: '#742774' }}>{formatKes(d.proposedAdditions)}</td>
                 <td style={{ padding: '12px 8px', textAlign: 'center' }}>
                   <Badge appearance="tint" color="informative">{d.combinedShare}%</Badge>
                 </td>
                 <td style={{ padding: '12px 8px', textAlign: 'right', fontWeight: 600, color: '#E06D53' }}>
                   -{formatKes(d.allocatedCut)}
                 </td>
-                <td style={{ padding: '12px 8px', textAlign: 'right', fontWeight: 700, color: '#002B54' }}>
+                <td style={{ padding: '12px 8px', textAlign: 'right', fontWeight: 700, color: '#242424' }}>
                   {formatKes(d.revisedBudget)}
                 </td>
                 <td style={{ padding: '12px 8px', textAlign: 'center' }}>
@@ -270,7 +270,7 @@ export default function ScenariosPage() {
             </DialogContent>
             <DialogActions>
               <Button appearance="secondary" onClick={() => setIsAppealModalOpen(false)}>Cancel</Button>
-              <Button appearance="primary" style={{ backgroundColor: '#004C97' }} onClick={() => { alert('Appeal formally submitted to Head of Commercial Services.'); setIsAppealModalOpen(false); }}>
+              <Button appearance="primary" style={{ backgroundColor: '#742774' }} onClick={() => { alert('Appeal formally submitted to Head of Commercial Services.'); setIsAppealModalOpen(false); }}>
                 Submit Appeal
               </Button>
             </DialogActions>
