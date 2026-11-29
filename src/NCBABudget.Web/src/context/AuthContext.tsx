@@ -3,20 +3,72 @@ import { useMsal, useIsAuthenticated } from '@azure/msal-react'
 import { AccountInfo, InteractionRequiredAuthError } from '@azure/msal-browser'
 import { loginRequest, tokenRequest } from '@/authConfig'
 
+export type AppRoleName =
+  | 'HeadOfCommercialServices'
+  | 'CommercialServicesOfficer'
+  | 'DepartmentHead'
+  | 'DepartmentalRepresentative'
+  | 'GroupDirector'
+  | 'SystemAdministrator'
+
 export interface AuthUser {
   objectId: string
   name: string
   email: string
   roles: string[]
+  departmentId?: number
+  departmentName?: string
 }
 
 const DEMO_AUTH_KEY = 'ncba_demo_auth'
+const DEMO_EMAIL_KEY = 'ncba_dev_email'
 
-const DEMO_USER: AuthUser = {
-  objectId: 'demo-user-001',
-  name: 'NCBA Demo User',
-  email: 'demo.user@ncbagroup.com',
-  roles: ['Admin', 'GroupDirector', 'HeadOfCS', 'FinanceReviewer', 'DepartmentHead', 'Preparer'],
+export const DEMO_PERSONAS: AuthUser[] = [
+  {
+    objectId: 'oid-head-cs',
+    name: 'Head of Commercial Services',
+    email: 'head.cs@ncbagroup.com',
+    roles: ['HeadOfCommercialServices'],
+  },
+  {
+    objectId: 'oid-cs-1',
+    name: 'Commercial Officer 1',
+    email: 'cs.officer1@ncbagroup.com',
+    roles: ['CommercialServicesOfficer'],
+  },
+  {
+    objectId: 'oid-head-apps',
+    name: 'Kevin Njuguna (Dept Head)',
+    email: 'kevin.njuguna@ncbagroup.com',
+    roles: ['DepartmentHead'],
+    departmentId: 1,
+    departmentName: 'Applications',
+  },
+  {
+    objectId: 'oid-rep-apps-1',
+    name: 'Applications Rep 1',
+    email: 'apps.rep1@ncbagroup.com',
+    roles: ['DepartmentalRepresentative'],
+    departmentId: 1,
+    departmentName: 'Applications',
+  },
+  {
+    objectId: 'oid-group-dir',
+    name: 'Group Director Technology',
+    email: 'group.director@ncbagroup.com',
+    roles: ['GroupDirector'],
+  },
+  {
+    objectId: 'oid-sys-admin',
+    name: 'System Administrator',
+    email: 'sysadmin@ncbagroup.com',
+    roles: ['SystemAdministrator'],
+  },
+]
+
+function resolveStoredDemoUser(): AuthUser {
+  const email = sessionStorage.getItem(DEMO_EMAIL_KEY)
+  return DEMO_PERSONAS.find((p) => p.email === email) ?? DEMO_PERSONAS[0]
 }
 
 interface AuthContextValue {
@@ -25,7 +77,8 @@ interface AuthContextValue {
   isDemoMode: boolean
   isLoading: boolean
   login: () => Promise<void>
-  enterDemoMode: () => void
+  enterDemoMode: (email?: string) => void
+  switchDemoPersona: (email: string) => void
   logout: () => void
   getToken: () => Promise<string>
   hasRole: (role: string) => boolean
@@ -54,7 +107,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         roles: (account.idTokenClaims as { roles?: string[] })?.roles ?? [],
       })
     } else if (isDemoMode) {
-      setUser(DEMO_USER)
+      setUser(resolveStoredDemoUser())
     } else {
       setUser(null)
     }
@@ -70,15 +123,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [instance])
 
-  const enterDemoMode = useCallback(() => {
+  const enterDemoMode = useCallback((email?: string) => {
+    const target = DEMO_PERSONAS.find((p) => p.email === email) ?? DEMO_PERSONAS[0]
     sessionStorage.setItem(DEMO_AUTH_KEY, 'true')
+    sessionStorage.setItem(DEMO_EMAIL_KEY, target.email)
     setIsDemoMode(true)
-    setUser(DEMO_USER)
+    setUser(target)
+  }, [])
+
+  const switchDemoPersona = useCallback((email: string) => {
+    const target = DEMO_PERSONAS.find((p) => p.email === email) ?? DEMO_PERSONAS[0]
+    sessionStorage.setItem(DEMO_EMAIL_KEY, target.email)
+    setUser(target)
   }, [])
 
   const logout = useCallback(() => {
     if (isDemoMode) {
       sessionStorage.removeItem(DEMO_AUTH_KEY)
+      sessionStorage.removeItem(DEMO_EMAIL_KEY)
       setIsDemoMode(false)
       setUser(null)
       return
@@ -111,7 +173,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, isAuthenticated, isDemoMode, isLoading, login, enterDemoMode, logout, getToken, hasRole }}
+      value={{ user, isAuthenticated, isDemoMode, isLoading, login, enterDemoMode, switchDemoPersona, logout, getToken, hasRole }}
     >
       {children}
     </AuthContext.Provider>

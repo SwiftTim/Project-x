@@ -1,24 +1,31 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NCBABudget.API.DTOs;
+using NCBABudget.API.Models;
+using NCBABudget.API.Security;
 using NCBABudget.API.Services;
 
 namespace NCBABudget.API.Controllers;
 
 [ApiController]
 [Route("api/departments")]
+[Authorize]
 public class DepartmentsController : ControllerBase
 {
     private readonly IDepartmentService _departmentService;
+    private readonly ICurrentUserService _currentUser;
 
-    public DepartmentsController(IDepartmentService departmentService)
+    public DepartmentsController(IDepartmentService departmentService, ICurrentUserService currentUser)
     {
         _departmentService = departmentService;
+        _currentUser = currentUser;
     }
 
     /// <summary>
     /// Lists all departments in the bank.
     /// </summary>
     [HttpGet]
+    [Authorize(Policy = PolicyNames.RequireDepartmentParticipant)]
     [ProducesResponseType(typeof(IEnumerable<DepartmentDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAll()
     {
@@ -31,9 +38,13 @@ public class DepartmentsController : ControllerBase
     /// </summary>
     [HttpGet("/api/cycles/{cycleId:int}/departments/{deptId:int}/submission")]
     [ProducesResponseType(typeof(DepartmentSubmissionDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetSubmission(int cycleId, int deptId)
     {
+        if (!_currentUser.CanAccessDepartment(deptId))
+            return Forbid();
+
         var sub = await _departmentService.GetSubmissionAsync(cycleId, deptId);
         if (sub == null) return NotFound();
         return Ok(sub);
@@ -46,7 +57,10 @@ public class DepartmentsController : ControllerBase
     [ProducesResponseType(typeof(ProposalDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> CreateProposal(int cycleId, int deptId, [FromBody] CreateProposalDto dto)
     {
-        var userId = User.Identity?.Name ?? "DeptDelegate";
+        if (!_currentUser.CanModifyDepartmentSubmission(deptId))
+            return Forbid();
+
+        var userId = _currentUser.Email;
         var prop = await _departmentService.CreateProposalAsync(cycleId, deptId, dto, userId);
         return Ok(prop);
     }
@@ -59,7 +73,10 @@ public class DepartmentsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> UpdateProposal(int cycleId, int deptId, int proposalId, [FromBody] CreateProposalDto dto)
     {
-        var userId = User.Identity?.Name ?? "DeptDelegate";
+        if (!_currentUser.CanModifyDepartmentSubmission(deptId))
+            return Forbid();
+
+        var userId = _currentUser.Email;
         var prop = await _departmentService.UpdateProposalAsync(cycleId, deptId, proposalId, dto, userId);
         if (prop == null) return NotFound();
         return Ok(prop);
@@ -72,7 +89,10 @@ public class DepartmentsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> SubmitDepartment(int cycleId, int deptId, [FromBody] SubmitAttestationDto dto)
     {
-        var userId = User.Identity?.Name ?? "DepartmentHead";
+        if (!_currentUser.IsInRole(AppRole.DepartmentHead) || !_currentUser.AuthorizedDepartmentIds.Contains(deptId))
+            return Forbid();
+
+        var userId = _currentUser.Email;
         var success = await _departmentService.SubmitDepartmentAsync(cycleId, deptId, userId, dto.AttestationStatement);
         return Ok(new { success });
     }
@@ -85,7 +105,10 @@ public class DepartmentsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> AppointDelegate(int cycleId, int deptId, [FromBody] AppointDelegateDto dto)
     {
-        var headId = User.Identity?.Name ?? "DepartmentHead";
+        if (!_currentUser.IsInRole(AppRole.DepartmentHead) || !_currentUser.AuthorizedDepartmentIds.Contains(deptId))
+            return Forbid();
+
+        var headId = _currentUser.Email;
         var success = await _departmentService.AppointDelegateAsync(cycleId, deptId, dto.UserId, dto.UserEmail, dto.UserName, headId);
         if (!success) return BadRequest(new { message = "Maximum 2 delegates already assigned or invalid request" });
         return Ok(new { success = true });
@@ -98,6 +121,8 @@ public class DepartmentsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> RemoveDelegate(int cycleId, int deptId, string userId)
     {
+        if (!_currentUser.IsInRole(AppRole.DepartmentHead) || !_currentUser.AuthorizedDepartmentIds.Contains(deptId))
+            return Forbid();
         var success = await _departmentService.RemoveDelegateAsync(cycleId, deptId, userId);
         return Ok(new { success });
     }

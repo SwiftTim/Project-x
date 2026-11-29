@@ -149,7 +149,54 @@ public static class SeedData
         }
 
         await db.SaveChangesAsync();
+        await SeedIdentityAsync(db, depts, cycle2027.Id);
         logger.LogInformation("✅  Seeded {Count} budget service lines across FY2026 & FY2027 cycles.", rows.Count);
+    }
+
+    public static async Task SeedIdentityAsync(ApplicationDbContext db, Dictionary<string, Department> depts, int cycleId)
+    {
+        if (await db.ApplicationUsers.AnyAsync())
+            return;
+
+        var headCs = new ApplicationUser { EntraObjectId = "oid-head-cs", Email = "head.cs@ncbagroup.com", DisplayName = "Head of Commercial Services", JobTitle = "Head of Commercial Services" };
+        var cs1 = new ApplicationUser { EntraObjectId = "oid-cs-1", Email = "cs.officer1@ncbagroup.com", DisplayName = "Commercial Officer 1", JobTitle = "Commercial Services Officer" };
+        var cs2 = new ApplicationUser { EntraObjectId = "oid-cs-2", Email = "cs.officer2@ncbagroup.com", DisplayName = "Commercial Officer 2", JobTitle = "Commercial Services Officer" };
+        var cs3 = new ApplicationUser { EntraObjectId = "oid-cs-3", Email = "cs.officer3@ncbagroup.com", DisplayName = "Commercial Officer 3", JobTitle = "Commercial Services Officer" };
+        var cs4 = new ApplicationUser { EntraObjectId = "oid-cs-4", Email = "cs.candidate4@ncbagroup.com", DisplayName = "Commercial Candidate 4", JobTitle = "Commercial Analyst" };
+
+        var deptHeadApps = new ApplicationUser { EntraObjectId = "oid-head-apps", Email = "kevin.njuguna@ncbagroup.com", DisplayName = "Kevin Njuguna", JobTitle = "Head of Applications" };
+        var deptHeadInfra = new ApplicationUser { EntraObjectId = "oid-head-infra", Email = "charles.owala@ncbagroup.com", DisplayName = "Charles Owala", JobTitle = "Head of Infrastructure" };
+        var deptHeadInfoSec = new ApplicationUser { EntraObjectId = "oid-head-infosec", Email = "timothy.seki@ncbagroup.com", DisplayName = "Timothy Seki", JobTitle = "Head of InfoSec" };
+
+        var repApps1 = new ApplicationUser { EntraObjectId = "oid-rep-apps-1", Email = "apps.rep1@ncbagroup.com", DisplayName = "Applications Rep 1", JobTitle = "Senior Systems Analyst" };
+        var repApps2 = new ApplicationUser { EntraObjectId = "oid-rep-apps-2", Email = "apps.rep2@ncbagroup.com", DisplayName = "Applications Rep 2", JobTitle = "Solutions Architect" };
+        var repApps3 = new ApplicationUser { EntraObjectId = "oid-rep-apps-3", Email = "apps.rep3@ncbagroup.com", DisplayName = "Applications Rep 3", JobTitle = "Business Analyst" };
+
+        var groupDir = new ApplicationUser { EntraObjectId = "oid-group-dir", Email = "group.director@ncbagroup.com", DisplayName = "Group Director Technology", JobTitle = "Group Director" };
+        var sysAdmin = new ApplicationUser { EntraObjectId = "oid-sys-admin", Email = "sysadmin@ncbagroup.com", DisplayName = "System Administrator", JobTitle = "IT Platform Admin" };
+
+        db.ApplicationUsers.AddRange(
+            headCs, cs1, cs2, cs3, cs4,
+            deptHeadApps, deptHeadInfra, deptHeadInfoSec,
+            repApps1, repApps2, repApps3,
+            groupDir, sysAdmin);
+        await db.SaveChangesAsync();
+
+        var appsDeptId = depts.TryGetValue("Applications", out var ad) ? ad.Id : depts.Values.First().Id;
+        var infraDeptId = depts.TryGetValue("Infrastructure", out var id) ? id.Id : depts.Values.First().Id;
+        var infoSecDeptId = depts.TryGetValue("InfoSec", out var isd) ? isd.Id : depts.Values.First().Id;
+
+        db.UserRoleAssignments.AddRange(
+            new UserRoleAssignment { UserId = headCs.Id, Role = AppRole.HeadOfCommercialServices, CycleId = cycleId, AssignedBy = "system" },
+            new UserRoleAssignment { UserId = cs1.Id, Role = AppRole.CommercialServicesOfficer, CycleId = cycleId, AssignedBy = headCs.Email },
+            new UserRoleAssignment { UserId = deptHeadApps.Id, Role = AppRole.DepartmentHead, DepartmentId = appsDeptId, CycleId = cycleId, AssignedBy = "system" },
+            new UserRoleAssignment { UserId = deptHeadInfra.Id, Role = AppRole.DepartmentHead, DepartmentId = infraDeptId, CycleId = cycleId, AssignedBy = "system" },
+            new UserRoleAssignment { UserId = deptHeadInfoSec.Id, Role = AppRole.DepartmentHead, DepartmentId = infoSecDeptId, CycleId = cycleId, AssignedBy = "system" },
+            new UserRoleAssignment { UserId = repApps1.Id, Role = AppRole.DepartmentalRepresentative, DepartmentId = appsDeptId, CycleId = cycleId, AssignedBy = deptHeadApps.Email },
+            new UserRoleAssignment { UserId = groupDir.Id, Role = AppRole.GroupDirector, CycleId = cycleId, AssignedBy = "system" },
+            new UserRoleAssignment { UserId = sysAdmin.Id, Role = AppRole.SystemAdministrator, CycleId = cycleId, AssignedBy = "system" }
+        );
+        await db.SaveChangesAsync();
     }
 
     private static List<SeedRow> GetSeedRows() => new()

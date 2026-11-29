@@ -1,11 +1,14 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NCBABudget.API.DTOs;
+using NCBABudget.API.Security;
 using NCBABudget.API.Services;
 
 namespace NCBABudget.API.Controllers;
 
 [ApiController]
 [Route("api/cycles/{cycleId:int}/[controller]")]
+[Authorize(Policy = PolicyNames.RequireCommercialServices)]
 public class FinanceController : ControllerBase
 {
     private readonly IFinanceService _financeService;

@@ -1,12 +1,15 @@
 using System.Text;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NCBABudget.API.Models;
+using NCBABudget.API.Security;
 using NCBABudget.API.Services;
 
 namespace NCBABudget.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class AuditController : ControllerBase
 {
     private readonly IAuditService _auditService;

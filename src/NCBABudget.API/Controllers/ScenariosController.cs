@@ -1,18 +1,24 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NCBABudget.API.DTOs;
+using NCBABudget.API.Models;
+using NCBABudget.API.Security;
 using NCBABudget.API.Services;
 
 namespace NCBABudget.API.Controllers;
 
 [ApiController]
 [Route("api/cycles/{cycleId:int}/[controller]")]
+[Authorize(Policy = PolicyNames.RequireDepartmentParticipant)]
 public class ScenariosController : ControllerBase
 {
     private readonly IScenarioService _scenarioService;
+    private readonly ICurrentUserService _currentUser;
 
-    public ScenariosController(IScenarioService scenarioService)
+    public ScenariosController(IScenarioService scenarioService, ICurrentUserService currentUser)
     {
         _scenarioService = scenarioService;
+        _currentUser = currentUser;
     }
 
     /// <summary>
@@ -30,10 +36,11 @@ public class ScenariosController : ControllerBase
     /// Creates a new reduction scenario based on target ceiling and fairness allocation metrics.
     /// </summary>
     [HttpPost]
+    [Authorize(Policy = PolicyNames.RequireBudgetReviewerOrAbove)]
     [ProducesResponseType(typeof(ScenarioDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> CreateScenario(int cycleId, [FromBody] CreateScenarioDto dto)
     {
-        var userId = User.Identity?.Name ?? "HeadCommercialServices";
+        var userId = _currentUser.Email;
         var scenario = await _scenarioService.CreateScenarioAsync(cycleId, dto, userId);
         return Ok(scenario);
     }
@@ -55,10 +62,11 @@ public class ScenariosController : ControllerBase
     /// Publishes scenario to department heads for the 3-day response window.
     /// </summary>
     [HttpPost("{scenarioId:int}/publish")]
+    [Authorize(Policy = PolicyNames.RequireHeadOfCS)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> PublishScenario(int cycleId, int scenarioId)
     {
-        var userId = User.Identity?.Name ?? "HeadCommercialServices";
+        var userId = _currentUser.Email;
         var success = await _scenarioService.PublishScenarioAsync(cycleId, scenarioId, userId);
         return Ok(new { success });
     }
@@ -70,7 +78,10 @@ public class ScenariosController : ControllerBase
     [ProducesResponseType(typeof(AppealDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> RaiseAppeal(int cycleId, int scenarioId, int deptId, [FromBody] CreateAppealDto dto)
     {
-        var userId = User.Identity?.Name ?? "DepartmentHead";
+        if (!_currentUser.IsInRole(AppRole.DepartmentHead) || !_currentUser.AuthorizedDepartmentIds.Contains(deptId))
+            return Forbid();
+
+        var userId = _currentUser.Email;
         var appeal = await _scenarioService.RaiseAppealAsync(cycleId, scenarioId, deptId, dto, userId);
         return Ok(appeal);
     }
@@ -79,10 +90,11 @@ public class ScenariosController : ControllerBase
     /// Commercial Services / Group Director decision on an appeal.
     /// </summary>
     [HttpPut("{scenarioId:int}/appeals/{appealId:int}/decide")]
+    [Authorize(Policy = PolicyNames.RequireHeadOfCS)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> DecideAppeal(int cycleId, int scenarioId, int appealId, [FromBody] DecideAppealDto dto)
     {
-        var userId = User.Identity?.Name ?? "HeadCommercialServices";
+        var userId = _currentUser.Email;
         var success = await _scenarioService.DecideAppealAsync(cycleId, scenarioId, appealId, dto.Decision, dto.Notes ?? string.Empty, userId);
         return Ok(new { success });
     }

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Web;
@@ -5,6 +6,7 @@ using Microsoft.OpenApi.Models;
 using NCBABudget.API.Configurations;
 using NCBABudget.API.Data;
 using NCBABudget.API.Middleware;
+using NCBABudget.API.Security;
 using NCBABudget.API.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,9 +20,32 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connStr);
 });
 
-// 2. Add Azure AD Authentication
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddMicrosoftIdentityWebApi(builder.Configuration.GetSection("AzureAd"));
+// 2. Add Azure AD Authentication (or controlled DevHeader auth when Entra ID is unconfigured in Development)
+var tenantId = builder.Configuration["AzureAd:TenantId"];
+var isEntraConfigured = !string.IsNullOrWhiteSpace(tenantId)
+                        && !tenantId.Contains("your_tenant_id", StringComparison.OrdinalIgnoreCase)
+                        && !tenantId.Contains("__", StringComparison.Ordinal);
+
+if (isEntraConfigured)
+{
+    builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+        .AddMicrosoftIdentityWebApi(builder.Configuration.GetSection("AzureAd"));
+}
+else if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddAuthentication(DevHeaderAuthHandler.SchemeName)
+        .AddScheme<AuthenticationSchemeOptions, DevHeaderAuthHandler>(DevHeaderAuthHandler.SchemeName, _ => { });
+}
+else
+{
+    builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+        .AddMicrosoftIdentityWebApi(builder.Configuration.GetSection("AzureAd"));
+}
+
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+builder.Services.AddScoped<IClaimsTransformation, EntraClaimsTransformation>();
+builder.Services.AddNcbaAuthorization();
 
 // 3. Add CORS for React Frontend
 builder.Services.AddCors(options =>
@@ -45,6 +70,7 @@ builder.Services.AddScoped<IDepartmentService, DepartmentService>();
 builder.Services.AddScoped<IScenarioService, ScenarioService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IAuditService, AuditService>();
+builder.Services.AddScoped<IIdentityService, IdentityService>();
 
 // 5. Add Controllers
 builder.Services.AddControllers();

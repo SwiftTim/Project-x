@@ -1,11 +1,14 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NCBABudget.API.DTOs;
+using NCBABudget.API.Security;
 using NCBABudget.API.Services;
 
 namespace NCBABudget.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Policy = PolicyNames.RequireDepartmentParticipant)]
 public class VendorsController : ControllerBase
 {
     private readonly IVendorService _vendorService;
@@ -39,6 +42,7 @@ public class VendorsController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Policy = PolicyNames.RequireCommercialServices)]
     [ProducesResponseType(typeof(VendorDto), StatusCodes.Status201Created)]
     public async Task<IActionResult> Create([FromBody] CreateVendorDto dto)
     {
@@ -47,6 +51,7 @@ public class VendorsController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Policy = PolicyNames.RequireCommercialServices)]
     [ProducesResponseType(typeof(VendorDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Update(int id, [FromBody] CreateVendorDto dto)
@@ -65,6 +70,7 @@ public class VendorsController : ControllerBase
     }
 
     [HttpPost("{id:int}/services")]
+    [Authorize(Policy = PolicyNames.RequireCommercialServices)]
     [ProducesResponseType(typeof(VendorServiceDto), StatusCodes.Status201Created)]
     public async Task<IActionResult> CreateService(int id, [FromBody] CreateVendorServiceDto dto)
     {
@@ -73,6 +79,7 @@ public class VendorsController : ControllerBase
     }
 
     [HttpPut("{id:int}/services/{serviceId:int}")]
+    [Authorize(Policy = PolicyNames.RequireCommercialServices)]
     [ProducesResponseType(typeof(VendorServiceDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> UpdateService(int id, int serviceId, [FromBody] CreateVendorServiceDto dto)

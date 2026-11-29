@@ -1,13 +1,16 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NCBABudget.API.Data;
 using NCBABudget.API.DTOs;
 using NCBABudget.API.Models;
+using NCBABudget.API.Security;
 
 namespace NCBABudget.API.Controllers;
 
 [ApiController]
 [Route("api/cycles/{cycleId:int}/[controller]")]
+[Authorize(Policy = PolicyNames.RequireCommercialServices)]
 public class AppointmentsController : ControllerBase
 {
     private readonly ApplicationDbContext _db;
@@ -49,6 +52,7 @@ public class AppointmentsController : ControllerBase
     /// Head of Commercial Services appoints the Finance Resource or Preparer.
     /// </summary>
     [HttpPost]
+    [Authorize(Policy = PolicyNames.RequireHeadOfCS)]
     [ProducesResponseType(typeof(AppointmentDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> CreateAppointment(int cycleId, [FromBody] CreateAppointmentDto dto)

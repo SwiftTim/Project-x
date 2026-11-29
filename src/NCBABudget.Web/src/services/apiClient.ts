@@ -13,12 +13,19 @@ const apiClient = axios.create({
   headers: { 'Content-Type': 'application/json' },
 })
 
-// Request interceptor: attach Bearer token
+// Request interceptor: attach Bearer token or controlled DevHeader identity
 apiClient.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
+  if (sessionStorage.getItem('ncba_demo_auth') === 'true') {
+    const devEmail = sessionStorage.getItem('ncba_dev_email') ?? 'head.cs@ncbagroup.com'
+    config.headers['X-Dev-User-Email'] = devEmail
+    return config
+  }
   if (_getToken) {
     try {
       const token = await _getToken()
-      config.headers.Authorization = `Bearer ${token}`
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`
+      }
     } catch {
       // token acquisition failed — request will likely 401
     }

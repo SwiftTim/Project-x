@@ -1,11 +1,14 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NCBABudget.API.DTOs;
+using NCBABudget.API.Security;
 using NCBABudget.API.Services;
 
 namespace NCBABudget.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Policy = PolicyNames.RequireDepartmentParticipant)]
 public class CyclesController : ControllerBase
 {
     private readonly ICycleService _cycleService;
@@ -36,6 +39,7 @@ public class CyclesController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Policy = PolicyNames.RequireHeadOfCS)]
     [ProducesResponseType(typeof(CycleDto), StatusCodes.Status201Created)]
     public async Task<IActionResult> Create([FromBody] CreateCycleDto dto)
     {
@@ -45,6 +49,7 @@ public class CyclesController : ControllerBase
     }
 
     [HttpPut("{id:int}/publish")]
+    [Authorize(Policy = PolicyNames.RequireHeadOfCS)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Publish(int id)
@@ -56,6 +61,7 @@ public class CyclesController : ControllerBase
     }
 
     [HttpPut("{id:int}/stages/{stageNum:int}/open")]
+    [Authorize(Policy = PolicyNames.RequireHeadOfCS)]
     public async Task<IActionResult> OpenStage(int id, int stageNum)
     {
         var userId = User.Identity?.Name ?? "Administrator";
@@ -64,6 +70,7 @@ public class CyclesController : ControllerBase
     }
 
     [HttpPut("{id:int}/stages/{stageNum:int}/close")]
+    [Authorize(Policy = PolicyNames.RequireHeadOfCS)]
     public async Task<IActionResult> CloseStage(int id, int stageNum)
     {
         var userId = User.Identity?.Name ?? "Administrator";
@@ -88,6 +95,7 @@ public class CyclesController : ControllerBase
     }
 
     [HttpPost("{id:int}/rollforward")]
+    [Authorize(Policy = PolicyNames.RequireHeadOfCS)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> RollForward(int id, [FromBody] CreateCycleDto newCycleDto)
     {

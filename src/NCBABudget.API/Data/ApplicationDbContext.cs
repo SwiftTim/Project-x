@@ -29,6 +29,8 @@ public class ApplicationDbContext : DbContext
     public DbSet<FinanceValidation> FinanceValidations => Set<FinanceValidation>();
     public DbSet<TaxQuery> TaxQueries => Set<TaxQuery>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<ApplicationUser> ApplicationUsers => Set<ApplicationUser>();
+    public DbSet<UserRoleAssignment> UserRoleAssignments => Set<UserRoleAssignment>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -192,6 +194,28 @@ modelBuilder.Entity<BudgetCycle>(b =>
             b.HasIndex(e => e.Timestamp);
             b.HasIndex(e => e.UserId);
             b.HasIndex(e => e.CycleId);
+        });
+
+        // ApplicationUser
+        modelBuilder.Entity<ApplicationUser>(b =>
+        {
+            b.HasKey(e => e.Id);
+            b.Property(e => e.EntraObjectId).HasMaxLength(100).IsRequired();
+            b.Property(e => e.Email).HasMaxLength(200).IsRequired();
+            b.Property(e => e.DisplayName).HasMaxLength(150).IsRequired();
+            b.HasIndex(e => e.Email).IsUnique();
+            b.HasIndex(e => e.EntraObjectId).IsUnique();
+        });
+
+        // UserRoleAssignment
+        modelBuilder.Entity<UserRoleAssignment>(b =>
+        {
+            b.HasKey(e => e.Id);
+            b.Property(e => e.Role).HasConversion<string>().HasMaxLength(50);
+            b.HasOne(e => e.User).WithMany(u => u.RoleAssignments).HasForeignKey(e => e.UserId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne(e => e.Department).WithMany().HasForeignKey(e => e.DepartmentId).OnDelete(DeleteBehavior.SetNull);
+            b.HasOne(e => e.Cycle).WithMany().HasForeignKey(e => e.CycleId).OnDelete(DeleteBehavior.SetNull);
+            b.HasIndex(e => new { e.UserId, e.Role, e.DepartmentId, e.IsActive });
         });
     }
 }
