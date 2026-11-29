@@ -24,9 +24,10 @@ import {
   GridDots24Regular,
   Search20Regular,
   Globe20Regular,
-  Navigation24Regular
+  Navigation24Regular,
+  PersonSwap24Regular
 } from '@fluentui/react-icons'
-import { useAuthContext } from '@/context/AuthContext'
+import { useAuthContext, DEMO_PERSONAS } from '@/context/AuthContext'
 import { useCycleContext } from '@/context/CycleContext'
 import CountdownTimer from '@/components/shared/CountdownTimer'
 
@@ -76,14 +77,14 @@ const useStyles = makeStyles({
     border: '1px solid #E1DFDD',
     borderRadius: '6px',
     padding: '5px 12px',
-    width: '320px',
+    width: '280px',
     color: '#616161',
     fontSize: '13px'
   },
   topRight: {
     display: 'flex',
     alignItems: 'center',
-    gap: '14px'
+    gap: '12px'
   },
   envPill: {
     display: 'flex',
@@ -95,6 +96,24 @@ const useStyles = makeStyles({
     border: '1px solid #EDEBE9',
     fontSize: '12px',
     color: '#242424'
+  },
+  personaSelector: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '6px',
+    backgroundColor: '#F4EBF7',
+    border: '1px solid #E5D1EC',
+    borderRadius: '6px',
+    padding: '2px 8px'
+  },
+  personaSelect: {
+    background: 'transparent',
+    border: 'none',
+    color: '#742774',
+    fontSize: '12px',
+    fontWeight: 600,
+    cursor: 'pointer',
+    outline: 'none'
   },
   workspace: {
     display: 'flex',
@@ -187,28 +206,72 @@ export default function AppShell() {
   const styles = useStyles()
   const navigate = useNavigate()
   const location = useLocation()
-  const { user, logout, isDemoMode } = useAuthContext()
+  const { user, logout, isDemoMode, switchDemoPersona } = useAuthContext()
   const { selectedCycleId, currentStage } = useCycleContext()
   const [collapsed, setCollapsed] = useState(false)
 
-  const primaryNav = [
-    { label: 'Overview Dashboard', path: '/dashboard', icon: <DataPie24Regular /> },
-    { label: 'Budget Cycles', path: '/cycles', icon: <Clock24Regular /> },
-    { label: 'Vendor & Service Register', path: `/cycles/${selectedCycleId}/vendors`, icon: <BuildingBank24Regular /> },
-    { label: 'Cost Planning & Tax', path: `/cycles/${selectedCycleId}/costlines`, icon: <Money24Regular /> },
-    { label: 'Finance Workbench', path: `/cycles/${selectedCycleId}/finance`, icon: <DocumentCheckmark24Regular />, badge: 'Gate' },
-    { label: 'Department Submissions', path: `/cycles/${selectedCycleId}/departments/1`, icon: <PeopleTeam24Regular /> },
-    { label: 'New Proposals & ROI', path: `/cycles/${selectedCycleId}/proposals`, icon: <Lightbulb24Regular /> },
-    { label: 'Challenge & Scenarios', path: `/cycles/${selectedCycleId}/scenarios`, icon: <TargetArrow24Regular /> }
+  const roles = user?.roles ?? []
+  const isHeadCS = roles.includes('HeadOfCommercialServices')
+  const isCSOfficer = roles.includes('CommercialServicesOfficer')
+  const isDeptHead = roles.includes('DepartmentHead')
+  const isDeptRep = roles.includes('DepartmentalRepresentative')
+  const isGroupDirector = roles.includes('GroupDirector')
+  const isSysAdmin = roles.includes('SystemAdministrator')
+
+  const deptId = user?.departmentId ?? 1
+
+  interface NavItem {
+    label: string
+    path: string
+    icon: React.ReactNode
+    badge?: string
+  }
+
+  // Filter navigation items based on assigned RBAC roles
+  let primaryNav: NavItem[] = [
+    { label: 'Overview Dashboard', path: '/dashboard', icon: <DataPie24Regular /> }
   ]
 
-  const governanceNav = [
-    { label: 'SIEM Audit Trail', path: `/cycles/${selectedCycleId}/audit`, icon: <History24Regular /> },
-    { label: 'Governance & Admin', path: '/admin', icon: <Settings24Regular /> }
-  ]
+  if (isHeadCS || isCSOfficer) {
+    primaryNav = [
+      { label: 'Overview Dashboard', path: '/dashboard', icon: <DataPie24Regular /> },
+      { label: 'Budget Cycles', path: '/cycles', icon: <Clock24Regular /> },
+      { label: 'Vendor & Service Register', path: `/cycles/${selectedCycleId}/vendors`, icon: <BuildingBank24Regular /> },
+      { label: 'Cost Planning & Tax', path: `/cycles/${selectedCycleId}/costlines`, icon: <Money24Regular /> },
+      { label: 'Finance Workbench', path: `/cycles/${selectedCycleId}/finance`, icon: <DocumentCheckmark24Regular />, badge: 'Gate' },
+      { label: 'Department Submissions', path: `/cycles/${selectedCycleId}/departments/${deptId}`, icon: <PeopleTeam24Regular /> },
+      { label: 'New Proposals & ROI', path: `/cycles/${selectedCycleId}/proposals`, icon: <Lightbulb24Regular /> },
+      { label: 'Challenge & Scenarios', path: `/cycles/${selectedCycleId}/scenarios`, icon: <TargetArrow24Regular /> }
+    ]
+  } else if (isDeptHead || isDeptRep) {
+    primaryNav = [
+      { label: 'Department Portal', path: '/dashboard', icon: <DataPie24Regular /> },
+      { label: 'Department Submissions', path: `/cycles/${selectedCycleId}/departments/${deptId}`, icon: <PeopleTeam24Regular /> },
+      { label: 'New Proposals & ROI', path: `/cycles/${selectedCycleId}/proposals`, icon: <Lightbulb24Regular /> },
+      { label: 'Challenge & Scenarios', path: `/cycles/${selectedCycleId}/scenarios`, icon: <TargetArrow24Regular /> }
+    ]
+  } else if (isGroupDirector) {
+    primaryNav = [
+      { label: 'Executive Dashboard', path: '/dashboard', icon: <DataPie24Regular /> },
+      { label: 'Budget Cycles', path: '/cycles', icon: <Clock24Regular /> },
+      { label: 'Challenge & Scenarios', path: `/cycles/${selectedCycleId}/scenarios`, icon: <TargetArrow24Regular /> }
+    ]
+  } else if (isSysAdmin) {
+    primaryNav = [
+      { label: 'Governance & Admin', path: '/admin', icon: <Settings24Regular /> }
+    ]
+  }
+
+  const governanceNav = []
+  if (!isDeptRep) {
+    governanceNav.push({ label: 'SIEM Audit Trail', path: `/cycles/${selectedCycleId}/audit`, icon: <History24Regular /> })
+  }
+  if (isSysAdmin || isHeadCS) {
+    governanceNav.push({ label: 'Governance & Admin', path: '/admin', icon: <Settings24Regular /> })
+  }
 
   const renderNavItem = (item: { label: string; path: string; icon: React.ReactNode; badge?: string }) => {
-    const isActive = location.pathname.startsWith(item.path.split('?')[0])
+    const isActive = location.pathname === item.path || (item.path !== '/dashboard' && location.pathname.startsWith(item.path.split('?')[0]))
     return (
       <Tooltip key={item.path} content={item.label} relationship="label" positioning="after">
         <div
@@ -242,13 +305,36 @@ export default function AppShell() {
           <div className={styles.appLogoBadge}>P</div>
           <Subtitle2 style={{ color: '#242424', fontWeight: 600 }}>NCBA Budget Platform</Subtitle2>
 
-          <div className={styles.searchBox} onClick={() => navigate(`/cycles/${selectedCycleId}/costlines`)} style={{ cursor: 'pointer', marginLeft: 16 }}>
-            <Search20Regular style={{ color: '#742774' }} />
-            <span>Search vendors, services, or cost lines...</span>
-          </div>
+          {(isHeadCS || isCSOfficer) && (
+            <div className={styles.searchBox} onClick={() => navigate(`/cycles/${selectedCycleId}/costlines`)} style={{ cursor: 'pointer', marginLeft: 16 }}>
+              <Search20Regular style={{ color: '#742774' }} />
+              <span>Search vendors, services, or cost lines...</span>
+            </div>
+          )}
         </div>
 
         <div className={styles.topRight}>
+          {/* Persona Switcher for Development / Demo Mode */}
+          {isDemoMode && (
+            <div className={styles.personaSelector}>
+              <PersonSwap24Regular style={{ color: '#742774', fontSize: 16 }} />
+              <select
+                className={styles.personaSelect}
+                value={user?.email}
+                onChange={e => {
+                  switchDemoPersona(e.target.value)
+                  navigate('/dashboard')
+                }}
+              >
+                {DEMO_PERSONAS.map(p => (
+                  <option key={p.email} value={p.email}>
+                    {p.name} ({p.roles[0]})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           <div className={styles.envPill}>
             <Globe20Regular style={{ color: '#616161' }} />
             <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.15 }}>
@@ -263,18 +349,20 @@ export default function AppShell() {
           </div>
 
           {isDemoMode ? (
-            <Badge appearance="tint" color="warning">Demo Preview (SSO Disabled)</Badge>
+            <Badge appearance="tint" color="warning">Demo Preview</Badge>
           ) : (
             <Badge appearance="tint" color="success">Azure AD</Badge>
           )}
 
-          <Tooltip content="Governance & Admin" relationship="label">
-            <Button appearance="subtle" size="small" icon={<Settings24Regular />} onClick={() => navigate('/admin')} />
-          </Tooltip>
+          {(isSysAdmin || isHeadCS) && (
+            <Tooltip content="Governance & Admin" relationship="label">
+              <Button appearance="subtle" size="small" icon={<Settings24Regular />} onClick={() => navigate('/admin')} />
+            </Tooltip>
+          )}
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: 13, color: '#242424', fontWeight: 500 }}>{user?.name ?? 'Timothy Muthama'}</span>
-            <Avatar name={user?.name ?? 'Timothy Muthama'} size={28} color="plum" />
+            <span style={{ fontSize: 13, color: '#242424', fontWeight: 500 }}>{user?.name ?? 'NCBA User'}</span>
+            <Avatar name={user?.name ?? 'NCBA User'} size={28} color="plum" />
           </div>
         </div>
       </header>
@@ -315,19 +403,23 @@ export default function AppShell() {
 
           <nav className={styles.navMenu}>
             {primaryNav.map(renderNavItem)}
-            <div className={styles.divider} />
-            {governanceNav.map(renderNavItem)}
+            {governanceNav.length > 0 && (
+              <>
+                <div className={styles.divider} />
+                {governanceNav.map(renderNavItem)}
+              </>
+            )}
           </nav>
 
           <div className={styles.userFooter}>
             {!collapsed && (
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, overflow: 'hidden' }}>
-                <Avatar name={user?.name ?? 'Demo User'} size={28} color="plum" />
+                <Avatar name={user?.name ?? 'User'} size={28} color="plum" />
                 <div style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
                   <span style={{ fontSize: 12.5, fontWeight: 600, color: '#242424', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
-                    {user?.name ?? 'Head of CS'}
+                    {user?.name ?? 'User'}
                   </span>
-                  <span style={{ fontSize: 11, color: '#616161' }}>Commercial Services</span>
+                  <span style={{ fontSize: 11, color: '#616161' }}>{user?.roles[0] ?? 'Role'}</span>
                 </div>
               </div>
             )}
