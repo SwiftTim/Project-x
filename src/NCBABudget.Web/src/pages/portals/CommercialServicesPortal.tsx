@@ -57,11 +57,12 @@ export default function CommercialServicesPortal() {
         {
           id: 1,
           userId: 2,
-          displayName: 'Commercial Officer 1',
-          email: 'cs.officer1@ncbagroup.com',
+          userDisplayName: 'Commercial Officer 1',
+          userEmail: 'preparer1@ncba-test.local',
           role: 'CommercialServicesOfficer',
+          isActive: true,
           assignedAt: new Date().toISOString(),
-          assignedByName: 'Head of CS'
+          assignedBy: 'head.cs@ncba-test.local'
         }
       ])
     } finally {
@@ -86,10 +87,13 @@ export default function CommercialServicesPortal() {
     } catch {
       setSearchResults([
         {
+          id: 11,
           entraObjectId: 'mock-cs-2',
-          displayName: 'Jane Mwangi (CS Analyst)',
-          email: 'jane.mwangi@ncbagroup.com',
-          jobTitle: 'Commercial Analyst'
+          displayName: 'Commercial Officer Candidate',
+          email: 'preparer3@ncba-test.local',
+          jobTitle: 'Commercial Analyst',
+          isActive: true,
+          activeRoles: []
         }
       ])
     } finally {
@@ -101,10 +105,7 @@ export default function CommercialServicesPortal() {
     try {
       setAssignError(null)
       await identityService.assignCSofficer({
-        entraObjectId: user.entraObjectId,
-        displayName: user.displayName,
-        email: user.email,
-        jobTitle: user.jobTitle,
+        userId: user.id,
         role: 'CommercialServicesOfficer'
       })
       setIsAssignDialogOpen(false)
@@ -312,9 +313,9 @@ export default function CommercialServicesPortal() {
                 }}
               >
                 <div>
-                  <div style={{ fontWeight: 600, fontSize: 14, color: '#242424' }}>{o.displayName}</div>
+                  <div style={{ fontWeight: 600, fontSize: 14, color: '#242424' }}>{o.userDisplayName}</div>
                   <div style={{ fontSize: 12, color: '#616161' }}>
-                    {o.email} • Assigned by {o.assignedByName} on {new Date(o.assignedAt).toLocaleDateString()}
+                    {o.userEmail} • Assigned by {o.assignedBy} on {new Date(o.assignedAt).toLocaleDateString()}
                   </div>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>

@@ -53,9 +53,13 @@ public class Proposal
     public ProposalPriority Priority { get; set; } = ProposalPriority.Could;
     public ProposalStatus Status { get; set; } = ProposalStatus.Draft;
     public string CreatedBy { get; set; } = string.Empty;
+    public string? ReturnedReason { get; set; }
+    public string? ReturnedBy { get; set; }
+    public DateTime? ReturnedAt { get; set; }
 
     // Navigation
     public DepartmentSubmission Submission { get; set; } = null!;
     [NotMapped]
     public DepartmentSubmission DepartmentSubmission { get => Submission; set => Submission = value; }
+    public ProposalMatch? ProposalMatch { get; set; }
 }

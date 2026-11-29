@@ -1,5 +1,4 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios'
-import { useAuthContext } from '@/context/AuthContext'
 
 /** Standalone token getter — set by AuthProvider at boot */
 let _getToken: (() => Promise<string>) | null = null
@@ -13,11 +12,16 @@ const apiClient = axios.create({
   headers: { 'Content-Type': 'application/json' },
 })
 
+const isTestLoginAllowed =
+  import.meta.env.DEV || import.meta.env.VITE_ENABLE_TEST_LOGIN === 'true'
+
 // Request interceptor: attach Bearer token or controlled DevHeader identity
 apiClient.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
-  if (sessionStorage.getItem('ncba_demo_auth') === 'true') {
-    const devEmail = sessionStorage.getItem('ncba_dev_email') ?? 'head.cs@ncbagroup.com'
-    config.headers['X-Dev-User-Email'] = devEmail
+  if (isTestLoginAllowed && sessionStorage.getItem('ncba_test_auth') === 'true') {
+    const devEmail = sessionStorage.getItem('ncba_test_email')?.trim()
+    if (devEmail) {
+      config.headers['X-Dev-User-Email'] = devEmail
+    }
     return config
   }
   if (_getToken) {
@@ -38,10 +42,9 @@ apiClient.interceptors.response.use(
   (response) => response,
   (error: AxiosError) => {
     if (error.response?.status === 401) {
-      if (sessionStorage.getItem('ncba_demo_auth') !== 'true') {
+      const inTestSession = isTestLoginAllowed && sessionStorage.getItem('ncba_test_auth') === 'true'
+      if (!inTestSession && window.location.pathname !== '/login') {
         window.location.href = '/login'
-      } else {
-        console.warn('API returned 401 in Demo Mode — continuing with fallback data')
       }
     } else if (error.response?.status === 403) {
       console.error('Forbidden: insufficient permissions')

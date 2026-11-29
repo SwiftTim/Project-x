@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect, useCallback, ReactNode 
 import { useMsal, useIsAuthenticated } from '@azure/msal-react'
 import { AccountInfo, InteractionRequiredAuthError } from '@azure/msal-browser'
 import { loginRequest, tokenRequest } from '@/authConfig'
+import apiClient from '@/services/apiClient'
 
 export type AppRoleName =
   | 'HeadOfCommercialServices'
@@ -20,65 +21,125 @@ export interface AuthUser {
   departmentName?: string
 }
 
-const DEMO_AUTH_KEY = 'ncba_demo_auth'
-const DEMO_EMAIL_KEY = 'ncba_dev_email'
+export interface TestAccountDefinition {
+  objectId: string
+  name: string
+  email: string
+  role: AppRoleName
+  roleLabel: string
+  departmentId?: number
+  departmentName?: string
+}
 
-export const DEMO_PERSONAS: AuthUser[] = [
+export const TEST_AUTH_PASSWORD = 'Test@2028'
+const TEST_AUTH_KEY = 'ncba_test_auth'
+const TEST_EMAIL_KEY = 'ncba_test_email'
+
+export const isTestLoginEnabled: boolean =
+  import.meta.env.DEV || import.meta.env.VITE_ENABLE_TEST_LOGIN === 'true'
+
+export const isEntraConfigured: boolean = Boolean(
+  import.meta.env.VITE_AZURE_CLIENT_ID &&
+  !import.meta.env.VITE_AZURE_CLIENT_ID.includes('your-client-id') &&
+  !import.meta.env.VITE_AZURE_CLIENT_ID.includes('YOUR_CLIENT_ID') &&
+  import.meta.env.VITE_AZURE_TENANT_ID &&
+  !import.meta.env.VITE_AZURE_TENANT_ID.includes('your-tenant-id') &&
+  !import.meta.env.VITE_AZURE_TENANT_ID.includes('YOUR_TENANT_ID')
+)
+
+export const TEST_ACCOUNTS: TestAccountDefinition[] = [
   {
-    objectId: 'oid-head-cs',
+    objectId: 'oid-test-head-cs',
     name: 'Head of Commercial Services',
-    email: 'head.cs@ncbagroup.com',
-    roles: ['HeadOfCommercialServices'],
+    email: 'head.cs@ncba-test.local',
+    role: 'HeadOfCommercialServices',
+    roleLabel: 'Head of Commercial Services',
   },
   {
-    objectId: 'oid-cs-1',
-    name: 'Commercial Officer 1',
-    email: 'cs.officer1@ncbagroup.com',
-    roles: ['CommercialServicesOfficer'],
+    objectId: 'oid-test-preparer-1',
+    name: 'Commercial Services Officer 1',
+    email: 'preparer1@ncba-test.local',
+    role: 'CommercialServicesOfficer',
+    roleLabel: 'Commercial Services Officer',
   },
   {
-    objectId: 'oid-head-apps',
-    name: 'Kevin Njuguna (Dept Head)',
-    email: 'kevin.njuguna@ncbagroup.com',
-    roles: ['DepartmentHead'],
+    objectId: 'oid-test-preparer-2',
+    name: 'Commercial Services Officer 2',
+    email: 'preparer2@ncba-test.local',
+    role: 'CommercialServicesOfficer',
+    roleLabel: 'Commercial Services Officer',
+  },
+  {
+    objectId: 'oid-test-head-apps',
+    name: 'Applications Department Head',
+    email: 'head.apps@ncba-test.local',
+    role: 'DepartmentHead',
+    roleLabel: 'Department Head',
     departmentId: 1,
     departmentName: 'Applications',
   },
   {
-    objectId: 'oid-rep-apps-1',
-    name: 'Applications Rep 1',
-    email: 'apps.rep1@ncbagroup.com',
-    roles: ['DepartmentalRepresentative'],
+    objectId: 'oid-test-delegate-apps',
+    name: 'Applications Representative',
+    email: 'delegate.apps@ncba-test.local',
+    role: 'DepartmentalRepresentative',
+    roleLabel: 'Departmental Representative',
     departmentId: 1,
     departmentName: 'Applications',
   },
   {
-    objectId: 'oid-group-dir',
-    name: 'Group Director Technology',
-    email: 'group.director@ncbagroup.com',
-    roles: ['GroupDirector'],
+    objectId: 'oid-test-head-infra',
+    name: 'Infrastructure Department Head',
+    email: 'head.infra@ncba-test.local',
+    role: 'DepartmentHead',
+    roleLabel: 'Department Head',
+    departmentId: 12,
+    departmentName: 'Infrastructure',
   },
   {
-    objectId: 'oid-sys-admin',
+    objectId: 'oid-test-group-dir',
+    name: 'Group Director',
+    email: 'group.director@ncba-test.local',
+    role: 'GroupDirector',
+    roleLabel: 'Group Director',
+  },
+  {
+    objectId: 'oid-test-sysadmin',
     name: 'System Administrator',
-    email: 'sysadmin@ncbagroup.com',
-    roles: ['SystemAdministrator'],
+    email: 'sysadmin@ncba-test.local',
+    role: 'SystemAdministrator',
+    roleLabel: 'System Administrator',
   },
 ]
 
-function resolveStoredDemoUser(): AuthUser {
-  const email = sessionStorage.getItem(DEMO_EMAIL_KEY)
-  return DEMO_PERSONAS.find((p) => p.email === email) ?? DEMO_PERSONAS[0]
+function toAuthUser(account: TestAccountDefinition): AuthUser {
+  return {
+    objectId: account.objectId,
+    name: account.name,
+    email: account.email,
+    roles: [account.role],
+    departmentId: account.departmentId,
+    departmentName: account.departmentName,
+  }
+}
+
+function resolveStoredTestUser(): AuthUser | null {
+  if (!isTestLoginEnabled) return null
+  if (sessionStorage.getItem(TEST_AUTH_KEY) !== 'true') return null
+  const email = sessionStorage.getItem(TEST_EMAIL_KEY)?.trim().toLowerCase()
+  if (!email) return null
+  const found = TEST_ACCOUNTS.find((a) => a.email.toLowerCase() === email)
+  return found ? toAuthUser(found) : null
 }
 
 interface AuthContextValue {
   user: AuthUser | null
   isAuthenticated: boolean
-  isDemoMode: boolean
+  isTestSession: boolean
+  isTestLoginEnabled: boolean
   isLoading: boolean
   login: () => Promise<void>
-  enterDemoMode: (email?: string) => void
-  switchDemoPersona: (email: string) => void
+  loginWithPassword: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>
   logout: () => void
   getToken: () => Promise<string>
   hasRole: (role: string) => boolean
@@ -89,30 +150,67 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { instance, accounts } = useMsal()
   const msalAuthenticated = useIsAuthenticated()
-  const [isDemoMode, setIsDemoMode] = useState<boolean>(
-    () => sessionStorage.getItem(DEMO_AUTH_KEY) === 'true',
+  const [isTestSession, setIsTestSession] = useState<boolean>(
+    () => isTestLoginEnabled && sessionStorage.getItem(TEST_AUTH_KEY) === 'true' && Boolean(sessionStorage.getItem(TEST_EMAIL_KEY)),
   )
-  const [user, setUser] = useState<AuthUser | null>(null)
+  const [user, setUser] = useState<AuthUser | null>(() => resolveStoredTestUser())
   const [isLoading, setIsLoading] = useState(true)
 
-  const isAuthenticated = msalAuthenticated || isDemoMode
+  const isAuthenticated = msalAuthenticated || (isTestLoginEnabled && isTestSession && user !== null)
+
+  const hydrateFromBackend = useCallback(async (fallbackUser: AuthUser) => {
+    try {
+      const res = await apiClient.get<{
+        userId: number
+        email: string
+        displayName: string
+        roles: string[]
+        departments: Array<{ departmentId: number; departmentName: string; role: string }>
+      }>('/identity/me')
+      const profile = res.data
+      if (profile && profile.email) {
+        const primaryDept = profile.departments?.[0]
+        setUser({
+          objectId: fallbackUser.objectId,
+          name: profile.displayName || fallbackUser.name,
+          email: profile.email,
+          roles: profile.roles?.length ? profile.roles : fallbackUser.roles,
+          departmentId: primaryDept?.departmentId ?? fallbackUser.departmentId,
+          departmentName: primaryDept?.departmentName ?? fallbackUser.departmentName,
+        })
+      }
+    } catch {
+      // Backend offline or unauthenticated; retain verified test-account metadata
+    }
+  }, [])
 
   useEffect(() => {
     if (accounts.length > 0) {
       const account: AccountInfo = accounts[0]
-      setUser({
+      const msalUser: AuthUser = {
         objectId: account.localAccountId,
         name: account.name ?? '',
         email: account.username,
         roles: (account.idTokenClaims as { roles?: string[] })?.roles ?? [],
-      })
-    } else if (isDemoMode) {
-      setUser(resolveStoredDemoUser())
+      }
+      setUser(msalUser)
+      void hydrateFromBackend(msalUser)
+    } else if (isTestSession && isTestLoginEnabled) {
+      const stored = resolveStoredTestUser()
+      if (stored) {
+        setUser(stored)
+        void hydrateFromBackend(stored)
+      } else {
+        sessionStorage.removeItem(TEST_AUTH_KEY)
+        sessionStorage.removeItem(TEST_EMAIL_KEY)
+        setIsTestSession(false)
+        setUser(null)
+      }
     } else {
       setUser(null)
     }
     setIsLoading(false)
-  }, [accounts, isDemoMode])
+  }, [accounts, isTestSession, hydrateFromBackend])
 
   const login = useCallback(async () => {
     setIsLoading(true)
@@ -123,33 +221,52 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [instance])
 
-  const enterDemoMode = useCallback((email?: string) => {
-    const target = DEMO_PERSONAS.find((p) => p.email === email) ?? DEMO_PERSONAS[0]
-    sessionStorage.setItem(DEMO_AUTH_KEY, 'true')
-    sessionStorage.setItem(DEMO_EMAIL_KEY, target.email)
-    setIsDemoMode(true)
-    setUser(target)
-  }, [])
+  const loginWithPassword = useCallback(
+    async (emailInput: string, passwordInput: string): Promise<{ ok: boolean; error?: string }> => {
+      if (!isTestLoginEnabled) {
+        return { ok: false, error: 'Test login is disabled in this environment.' }
+      }
 
-  const switchDemoPersona = useCallback((email: string) => {
-    const target = DEMO_PERSONAS.find((p) => p.email === email) ?? DEMO_PERSONAS[0]
-    sessionStorage.setItem(DEMO_EMAIL_KEY, target.email)
-    setUser(target)
-  }, [])
+      const normalizedEmail = emailInput.trim().toLowerCase()
+      if (!normalizedEmail || !passwordInput) {
+        return { ok: false, error: 'Email and password are required.' }
+      }
+
+      const matched = TEST_ACCOUNTS.find((a) => a.email.toLowerCase() === normalizedEmail)
+      if (!matched || passwordInput !== TEST_AUTH_PASSWORD) {
+        return { ok: false, error: 'Invalid test email or password.' }
+      }
+
+      const authUser = toAuthUser(matched)
+      sessionStorage.setItem(TEST_AUTH_KEY, 'true')
+      sessionStorage.setItem(TEST_EMAIL_KEY, matched.email)
+      setIsTestSession(true)
+      setUser(authUser)
+      await hydrateFromBackend(authUser)
+      return { ok: true }
+    },
+    [hydrateFromBackend],
+  )
 
   const logout = useCallback(() => {
-    if (isDemoMode) {
-      sessionStorage.removeItem(DEMO_AUTH_KEY)
-      sessionStorage.removeItem(DEMO_EMAIL_KEY)
-      setIsDemoMode(false)
+    sessionStorage.removeItem(TEST_AUTH_KEY)
+    sessionStorage.removeItem(TEST_EMAIL_KEY)
+    // Clear legacy demo keys if any lingered from prior sessions
+    sessionStorage.removeItem('ncba_demo_auth')
+    sessionStorage.removeItem('ncba_dev_email')
+
+    if (isTestSession || accounts.length === 0) {
+      setIsTestSession(false)
       setUser(null)
       return
     }
-    instance.logoutPopup({ postLogoutRedirectUri: window.location.origin })
-  }, [instance, isDemoMode])
+
+    setUser(null)
+    void instance.logoutPopup({ postLogoutRedirectUri: `${window.location.origin}/login` })
+  }, [instance, isTestSession, accounts.length])
 
   const getToken = useCallback(async (): Promise<string> => {
-    if (isDemoMode) return ''
+    if (isTestSession) return ''
     if (accounts.length === 0) throw new Error('No authenticated account')
     try {
       const response = await instance.acquireTokenSilent({
@@ -164,7 +281,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       throw error
     }
-  }, [instance, accounts, isDemoMode])
+  }, [instance, accounts, isTestSession])
 
   const hasRole = useCallback(
     (role: string) => user?.roles.includes(role) ?? false,
@@ -173,7 +290,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, isAuthenticated, isDemoMode, isLoading, login, enterDemoMode, switchDemoPersona, logout, getToken, hasRole }}
+      value={{
+        user,
+        isAuthenticated,
+        isTestSession,
+        isTestLoginEnabled,
+        isLoading,
+        login,
+        loginWithPassword,
+        logout,
+        getToken,
+        hasRole,
+      }}
     >
       {children}
     </AuthContext.Provider>

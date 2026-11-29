@@ -73,9 +73,16 @@ public class CyclesController : ControllerBase
     [Authorize(Policy = PolicyNames.RequireHeadOfCS)]
     public async Task<IActionResult> CloseStage(int id, int stageNum)
     {
-        var userId = User.Identity?.Name ?? "Administrator";
-        var success = await _cycleService.CloseStageAsync(id, stageNum, userId);
-        return Ok(new { success });
+        try
+        {
+            var userId = User.Identity?.Name ?? "Administrator";
+            var success = await _cycleService.CloseStageAsync(id, stageNum, userId);
+            return Ok(new { success });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     [HttpGet("{id:int}/dashboard")]

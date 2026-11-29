@@ -15,7 +15,17 @@ public static class SeedData
     public static async Task InitializeAsync(ApplicationDbContext db, ILogger logger)
     {
         if (await db.BudgetCycles.AnyAsync())
+        {
+            var existingDepts = await db.Departments.ToDictionaryAsync(d => d.Name, d => d, StringComparer.OrdinalIgnoreCase);
+            var activeCycle = await db.BudgetCycles
+                .OrderByDescending(c => c.Year)
+                .FirstOrDefaultAsync();
+            if (activeCycle != null && existingDepts.Count > 0)
+            {
+                await SeedIdentityAsync(db, existingDepts, activeCycle.Id);
+            }
             return;
+        }
 
         // 1. Departments (mapped from IT Segments)
         var deptNames = new[] { "Applications", "BPM", "BanqTech", "Channels", "Commercial Services", "DMO", "Data Management", "EPM", "Elma App Fees", "INVESTMENT BANK", "InfoSec", "Infrastructure", "LOOP", "Leasing", "Outsourced", "Trade Finance" };
@@ -155,48 +165,75 @@ public static class SeedData
 
     public static async Task SeedIdentityAsync(ApplicationDbContext db, Dictionary<string, Department> depts, int cycleId)
     {
-        if (await db.ApplicationUsers.AnyAsync())
-            return;
-
-        var headCs = new ApplicationUser { EntraObjectId = "oid-head-cs", Email = "head.cs@ncbagroup.com", DisplayName = "Head of Commercial Services", JobTitle = "Head of Commercial Services" };
-        var cs1 = new ApplicationUser { EntraObjectId = "oid-cs-1", Email = "cs.officer1@ncbagroup.com", DisplayName = "Commercial Officer 1", JobTitle = "Commercial Services Officer" };
-        var cs2 = new ApplicationUser { EntraObjectId = "oid-cs-2", Email = "cs.officer2@ncbagroup.com", DisplayName = "Commercial Officer 2", JobTitle = "Commercial Services Officer" };
-        var cs3 = new ApplicationUser { EntraObjectId = "oid-cs-3", Email = "cs.officer3@ncbagroup.com", DisplayName = "Commercial Officer 3", JobTitle = "Commercial Services Officer" };
-        var cs4 = new ApplicationUser { EntraObjectId = "oid-cs-4", Email = "cs.candidate4@ncbagroup.com", DisplayName = "Commercial Candidate 4", JobTitle = "Commercial Analyst" };
-
-        var deptHeadApps = new ApplicationUser { EntraObjectId = "oid-head-apps", Email = "kevin.njuguna@ncbagroup.com", DisplayName = "Kevin Njuguna", JobTitle = "Head of Applications" };
-        var deptHeadInfra = new ApplicationUser { EntraObjectId = "oid-head-infra", Email = "charles.owala@ncbagroup.com", DisplayName = "Charles Owala", JobTitle = "Head of Infrastructure" };
-        var deptHeadInfoSec = new ApplicationUser { EntraObjectId = "oid-head-infosec", Email = "timothy.seki@ncbagroup.com", DisplayName = "Timothy Seki", JobTitle = "Head of InfoSec" };
-
-        var repApps1 = new ApplicationUser { EntraObjectId = "oid-rep-apps-1", Email = "apps.rep1@ncbagroup.com", DisplayName = "Applications Rep 1", JobTitle = "Senior Systems Analyst" };
-        var repApps2 = new ApplicationUser { EntraObjectId = "oid-rep-apps-2", Email = "apps.rep2@ncbagroup.com", DisplayName = "Applications Rep 2", JobTitle = "Solutions Architect" };
-        var repApps3 = new ApplicationUser { EntraObjectId = "oid-rep-apps-3", Email = "apps.rep3@ncbagroup.com", DisplayName = "Applications Rep 3", JobTitle = "Business Analyst" };
-
-        var groupDir = new ApplicationUser { EntraObjectId = "oid-group-dir", Email = "group.director@ncbagroup.com", DisplayName = "Group Director Technology", JobTitle = "Group Director" };
-        var sysAdmin = new ApplicationUser { EntraObjectId = "oid-sys-admin", Email = "sysadmin@ncbagroup.com", DisplayName = "System Administrator", JobTitle = "IT Platform Admin" };
-
-        db.ApplicationUsers.AddRange(
-            headCs, cs1, cs2, cs3, cs4,
-            deptHeadApps, deptHeadInfra, deptHeadInfoSec,
-            repApps1, repApps2, repApps3,
-            groupDir, sysAdmin);
-        await db.SaveChangesAsync();
-
         var appsDeptId = depts.TryGetValue("Applications", out var ad) ? ad.Id : depts.Values.First().Id;
         var infraDeptId = depts.TryGetValue("Infrastructure", out var id) ? id.Id : depts.Values.First().Id;
         var infoSecDeptId = depts.TryGetValue("InfoSec", out var isd) ? isd.Id : depts.Values.First().Id;
 
-        db.UserRoleAssignments.AddRange(
-            new UserRoleAssignment { UserId = headCs.Id, Role = AppRole.HeadOfCommercialServices, CycleId = cycleId, AssignedBy = "system" },
-            new UserRoleAssignment { UserId = cs1.Id, Role = AppRole.CommercialServicesOfficer, CycleId = cycleId, AssignedBy = headCs.Email },
-            new UserRoleAssignment { UserId = deptHeadApps.Id, Role = AppRole.DepartmentHead, DepartmentId = appsDeptId, CycleId = cycleId, AssignedBy = "system" },
-            new UserRoleAssignment { UserId = deptHeadInfra.Id, Role = AppRole.DepartmentHead, DepartmentId = infraDeptId, CycleId = cycleId, AssignedBy = "system" },
-            new UserRoleAssignment { UserId = deptHeadInfoSec.Id, Role = AppRole.DepartmentHead, DepartmentId = infoSecDeptId, CycleId = cycleId, AssignedBy = "system" },
-            new UserRoleAssignment { UserId = repApps1.Id, Role = AppRole.DepartmentalRepresentative, DepartmentId = appsDeptId, CycleId = cycleId, AssignedBy = deptHeadApps.Email },
-            new UserRoleAssignment { UserId = groupDir.Id, Role = AppRole.GroupDirector, CycleId = cycleId, AssignedBy = "system" },
-            new UserRoleAssignment { UserId = sysAdmin.Id, Role = AppRole.SystemAdministrator, CycleId = cycleId, AssignedBy = "system" }
-        );
-        await db.SaveChangesAsync();
+        async Task<ApplicationUser> EnsureUserAsync(string oid, string email, string displayName, string jobTitle)
+        {
+            var existing = await db.ApplicationUsers
+                .FirstOrDefaultAsync(u => u.Email.ToLower() == email.ToLower() || u.EntraObjectId == oid);
+            if (existing != null) return existing;
+
+            var user = new ApplicationUser
+            {
+                EntraObjectId = oid,
+                Email = email,
+                DisplayName = displayName,
+                JobTitle = jobTitle,
+                IsActive = true
+            };
+            db.ApplicationUsers.Add(user);
+            await db.SaveChangesAsync();
+            return user;
+        }
+
+        async Task EnsureRoleAsync(ApplicationUser user, AppRole role, int? deptId, string assignedBy)
+        {
+            var hasRole = await db.UserRoleAssignments.AnyAsync(r =>
+                r.UserId == user.Id &&
+                r.Role == role &&
+                r.DepartmentId == deptId &&
+                r.IsActive);
+            if (hasRole) return;
+
+            db.UserRoleAssignments.Add(new UserRoleAssignment
+            {
+                UserId = user.Id,
+                Role = role,
+                DepartmentId = deptId,
+                CycleId = cycleId,
+                IsActive = true,
+                AssignedBy = assignedBy
+            });
+            await db.SaveChangesAsync();
+        }
+
+        // Core synthetic test accounts
+        var headCs = await EnsureUserAsync("oid-test-head-cs", "head.cs@ncba-test.local", "Head of Commercial Services", "Head of Commercial Services");
+        var preparer1 = await EnsureUserAsync("oid-test-preparer-1", "preparer1@ncba-test.local", "Commercial Services Officer 1", "Commercial Services Officer");
+        var preparer2 = await EnsureUserAsync("oid-test-preparer-2", "preparer2@ncba-test.local", "Commercial Services Officer 2", "Commercial Services Officer");
+        var headApps = await EnsureUserAsync("oid-test-head-apps", "head.apps@ncba-test.local", "Applications Department Head", "Head of Applications");
+        var delegateApps = await EnsureUserAsync("oid-test-delegate-apps", "delegate.apps@ncba-test.local", "Applications Representative", "Departmental Representative");
+        var headInfra = await EnsureUserAsync("oid-test-head-infra", "head.infra@ncba-test.local", "Infrastructure Department Head", "Head of Infrastructure");
+        var groupDir = await EnsureUserAsync("oid-test-group-dir", "group.director@ncba-test.local", "Group Director", "Group Director");
+        var sysAdmin = await EnsureUserAsync("oid-test-sysadmin", "sysadmin@ncba-test.local", "System Administrator", "IT Platform Admin");
+
+        // Additional synthetic directory candidates for delegation / capacity tests
+        await EnsureUserAsync("oid-test-preparer-3", "preparer3@ncba-test.local", "Commercial Services Candidate 3", "Commercial Analyst");
+        await EnsureUserAsync("oid-test-cs-candidate", "cs.candidate@ncba-test.local", "Commercial Services Candidate 4", "Commercial Analyst");
+        await EnsureUserAsync("oid-test-delegate-apps-2", "delegate.apps2@ncba-test.local", "Applications Representative Candidate 2", "Solutions Architect");
+        var headInfoSec = await EnsureUserAsync("oid-test-head-infosec", "head.infosec@ncba-test.local", "InfoSec Department Head", "Head of InfoSec");
+
+        await EnsureRoleAsync(headCs, AppRole.HeadOfCommercialServices, null, "system");
+        await EnsureRoleAsync(preparer1, AppRole.CommercialServicesOfficer, null, headCs.Email);
+        await EnsureRoleAsync(preparer2, AppRole.CommercialServicesOfficer, null, headCs.Email);
+        await EnsureRoleAsync(headApps, AppRole.DepartmentHead, appsDeptId, "system");
+        await EnsureRoleAsync(delegateApps, AppRole.DepartmentalRepresentative, appsDeptId, headApps.Email);
+        await EnsureRoleAsync(headInfra, AppRole.DepartmentHead, infraDeptId, "system");
+        await EnsureRoleAsync(headInfoSec, AppRole.DepartmentHead, infoSecDeptId, "system");
+        await EnsureRoleAsync(groupDir, AppRole.GroupDirector, null, "system");
+        await EnsureRoleAsync(sysAdmin, AppRole.SystemAdministrator, null, "system");
     }
 
     private static List<SeedRow> GetSeedRows() => new()

@@ -31,6 +31,8 @@ public class ApplicationDbContext : DbContext
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<ApplicationUser> ApplicationUsers => Set<ApplicationUser>();
     public DbSet<UserRoleAssignment> UserRoleAssignments => Set<UserRoleAssignment>();
+    public DbSet<CostLineAdjustment> CostLineAdjustments => Set<CostLineAdjustment>();
+    public DbSet<ProposalMatch> ProposalMatches => Set<ProposalMatch>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -86,17 +88,21 @@ modelBuilder.Entity<BudgetCycle>(b =>
         {
             b.HasKey(e => e.Id);
             b.Property(e => e.BaseCost).HasPrecision(18, 2);
+            b.Property(e => e.PriorYearBaseNative).HasPrecision(18, 2);
+            b.Property(e => e.ComputedBaseNative).HasPrecision(18, 2);
             b.Property(e => e.TaxAmount).HasPrecision(18, 2);
             b.Property(e => e.TotalCostInclTax).HasPrecision(18, 2);
             b.Property(e => e.FxRate).HasPrecision(12, 4);
             b.Property(e => e.CostInKes).HasPrecision(18, 2);
             b.Property(e => e.CpiPct).HasPrecision(5, 2);
             b.Property(e => e.Currency).HasMaxLength(10);
+            b.Property(e => e.EntryStatus).HasMaxLength(20);
             b.HasOne(e => e.Cycle).WithMany(c => c.CostLines).HasForeignKey(e => e.CycleId).OnDelete(DeleteBehavior.Cascade);
             b.HasOne(e => e.VendorService).WithMany(v => v.CostLines).HasForeignKey(e => e.VendorServiceId).OnDelete(DeleteBehavior.Restrict);
             b.HasOne(e => e.TaxTreatment).WithMany(t => t.CostLines).HasForeignKey(e => e.TaxTreatmentId).OnDelete(DeleteBehavior.SetNull);
             b.HasMany(e => e.FinanceValidations).WithOne(v => v.CostLine).HasForeignKey(v => v.CostLineId).OnDelete(DeleteBehavior.Cascade);
             b.HasMany(e => e.TaxQueries).WithOne(q => q.CostLine).HasForeignKey(q => q.CostLineId).OnDelete(DeleteBehavior.Cascade);
+            b.HasMany(e => e.Adjustments).WithOne(a => a.CostLine).HasForeignKey(a => a.CostLineId).OnDelete(DeleteBehavior.Cascade);
         });
 
         // TaxTreatment
@@ -216,6 +222,30 @@ modelBuilder.Entity<BudgetCycle>(b =>
             b.HasOne(e => e.Department).WithMany().HasForeignKey(e => e.DepartmentId).OnDelete(DeleteBehavior.SetNull);
             b.HasOne(e => e.Cycle).WithMany().HasForeignKey(e => e.CycleId).OnDelete(DeleteBehavior.SetNull);
             b.HasIndex(e => new { e.UserId, e.Role, e.DepartmentId, e.IsActive });
+        });
+
+        // CostLineAdjustment
+        modelBuilder.Entity<CostLineAdjustment>(b =>
+        {
+            b.HasKey(e => e.Id);
+            b.Property(e => e.ComputedBaseNative).HasPrecision(18, 2);
+            b.Property(e => e.CustomBaseNative).HasPrecision(18, 2);
+            b.Property(e => e.FinalCostInKes).HasPrecision(18, 2);
+            b.Property(e => e.Justification).HasMaxLength(1000).IsRequired();
+            b.Property(e => e.CreatedBy).HasMaxLength(200).IsRequired();
+        });
+
+        // ProposalMatch
+        modelBuilder.Entity<ProposalMatch>(b =>
+        {
+            b.HasKey(e => e.Id);
+            b.Property(e => e.Decision).HasMaxLength(20).IsRequired();
+            b.Property(e => e.Note).HasMaxLength(1000);
+            b.Property(e => e.DecidedBy).HasMaxLength(200).IsRequired();
+            b.HasIndex(e => e.ProposalId).IsUnique();
+            b.HasOne(e => e.Proposal).WithOne(p => p.ProposalMatch).HasForeignKey<ProposalMatch>(e => e.ProposalId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne(e => e.TargetVendorService).WithMany().HasForeignKey(e => e.TargetVendorServiceId).OnDelete(DeleteBehavior.SetNull);
+            b.HasOne(e => e.CreatedCostLine).WithMany().HasForeignKey(e => e.CreatedCostLineId).OnDelete(DeleteBehavior.SetNull);
         });
     }
 }

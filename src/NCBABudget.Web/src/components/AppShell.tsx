@@ -24,10 +24,9 @@ import {
   GridDots24Regular,
   Search20Regular,
   Globe20Regular,
-  Navigation24Regular,
-  PersonSwap24Regular
+  Navigation24Regular
 } from '@fluentui/react-icons'
-import { useAuthContext, DEMO_PERSONAS } from '@/context/AuthContext'
+import { useAuthContext } from '@/context/AuthContext'
 import { useCycleContext } from '@/context/CycleContext'
 import CountdownTimer from '@/components/shared/CountdownTimer'
 
@@ -206,7 +205,7 @@ export default function AppShell() {
   const styles = useStyles()
   const navigate = useNavigate()
   const location = useLocation()
-  const { user, logout, isDemoMode, switchDemoPersona } = useAuthContext()
+  const { user, logout, isTestSession } = useAuthContext()
   const { selectedCycleId, currentStage } = useCycleContext()
   const [collapsed, setCollapsed] = useState(false)
 
@@ -236,12 +235,14 @@ export default function AppShell() {
     primaryNav = [
       { label: 'Overview Dashboard', path: '/dashboard', icon: <DataPie24Regular /> },
       { label: 'Budget Cycles', path: '/cycles', icon: <Clock24Regular /> },
+      { label: 'Vendor Data Entry', path: `/cycles/${selectedCycleId}/entry`, icon: <Money24Regular />, badge: 'Entry' },
       { label: 'Vendor & Service Register', path: `/cycles/${selectedCycleId}/vendors`, icon: <BuildingBank24Regular /> },
       { label: 'Cost Planning & Tax', path: `/cycles/${selectedCycleId}/costlines`, icon: <Money24Regular /> },
       { label: 'Finance Workbench', path: `/cycles/${selectedCycleId}/finance`, icon: <DocumentCheckmark24Regular />, badge: 'Gate' },
       { label: 'Department Submissions', path: `/cycles/${selectedCycleId}/departments/${deptId}`, icon: <PeopleTeam24Regular /> },
       { label: 'New Proposals & ROI', path: `/cycles/${selectedCycleId}/proposals`, icon: <Lightbulb24Regular /> },
-      { label: 'Challenge & Scenarios', path: `/cycles/${selectedCycleId}/scenarios`, icon: <TargetArrow24Regular /> }
+      { label: 'Challenge & Scenarios', path: `/cycles/${selectedCycleId}/scenarios`, icon: <TargetArrow24Regular /> },
+      ...(isHeadCS ? [{ label: 'CS Team', path: '/team', icon: <PeopleTeam24Regular /> }] : [])
     ]
   } else if (isDeptHead || isDeptRep) {
     primaryNav = [
@@ -314,27 +315,6 @@ export default function AppShell() {
         </div>
 
         <div className={styles.topRight}>
-          {/* Persona Switcher for Development / Demo Mode */}
-          {isDemoMode && (
-            <div className={styles.personaSelector}>
-              <PersonSwap24Regular style={{ color: '#742774', fontSize: 16 }} />
-              <select
-                className={styles.personaSelect}
-                value={user?.email}
-                onChange={e => {
-                  switchDemoPersona(e.target.value)
-                  navigate('/dashboard')
-                }}
-              >
-                {DEMO_PERSONAS.map(p => (
-                  <option key={p.email} value={p.email}>
-                    {p.name} ({p.roles[0]})
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-
           <div className={styles.envPill}>
             <Globe20Regular style={{ color: '#616161' }} />
             <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.15 }}>
@@ -348,8 +328,8 @@ export default function AppShell() {
             <CountdownTimer />
           </div>
 
-          {isDemoMode ? (
-            <Badge appearance="tint" color="warning">Demo Preview</Badge>
+          {isTestSession ? (
+            <Badge appearance="tint" color="warning">Test Environment</Badge>
           ) : (
             <Badge appearance="tint" color="success">Azure AD</Badge>
           )}
@@ -424,7 +404,15 @@ export default function AppShell() {
               </div>
             )}
             <Tooltip content="Sign Out" relationship="label">
-              <Button appearance="subtle" size="small" icon={<SignOut24Regular style={{ color: '#616161' }} />} onClick={logout} />
+              <Button
+                appearance="subtle"
+                size="small"
+                icon={<SignOut24Regular style={{ color: '#616161' }} />}
+                onClick={() => {
+                  logout()
+                  navigate('/login', { replace: true })
+                }}
+              />
             </Tooltip>
           </div>
         </aside>

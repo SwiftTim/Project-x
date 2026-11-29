@@ -62,12 +62,13 @@ export default function DepartmentPortal() {
         {
           id: 101,
           userId: 4,
-          displayName: 'Applications Rep 1',
-          email: 'apps.rep1@ncbagroup.com',
+          userDisplayName: 'Applications Rep 1',
+          userEmail: 'delegate.apps@ncba-test.local',
           role: 'DepartmentalRepresentative',
           departmentId: deptId,
+          isActive: true,
           assignedAt: new Date().toISOString(),
-          assignedByName: 'Kevin Njuguna (Dept Head)'
+          assignedBy: 'head.apps@ncba-test.local'
         }
       ])
     } finally {
@@ -92,10 +93,13 @@ export default function DepartmentPortal() {
     } catch {
       setSearchResults([
         {
+          id: 12,
           entraObjectId: 'mock-rep-2',
-          displayName: 'Peter Kamau (Senior Engineer)',
-          email: 'peter.kamau@ncbagroup.com',
-          jobTitle: 'Senior Systems Engineer'
+          displayName: 'Department Rep Candidate',
+          email: 'delegate2.apps@ncba-test.local',
+          jobTitle: 'Senior Systems Engineer',
+          isActive: true,
+          activeRoles: []
         }
       ])
     } finally {
@@ -107,10 +111,7 @@ export default function DepartmentPortal() {
     try {
       setNominateError(null)
       await identityService.assignDeptRepresentative(deptId, {
-        entraObjectId: u.entraObjectId,
-        displayName: u.displayName,
-        email: u.email,
-        jobTitle: u.jobTitle,
+        userId: u.id,
         role: 'DepartmentalRepresentative',
         departmentId: deptId
       })
@@ -298,9 +299,9 @@ export default function DepartmentPortal() {
                 }}
               >
                 <div>
-                  <div style={{ fontWeight: 600, fontSize: 14, color: '#242424' }}>{r.displayName}</div>
+                  <div style={{ fontWeight: 600, fontSize: 14, color: '#242424' }}>{r.userDisplayName}</div>
                   <div style={{ fontSize: 12, color: '#616161' }}>
-                    {r.email} • Nominated by {r.assignedByName}
+                    {r.userEmail} • Nominated by {r.assignedBy}
                   </div>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>

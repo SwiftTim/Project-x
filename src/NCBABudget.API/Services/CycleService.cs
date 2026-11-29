@@ -175,6 +175,28 @@ public class CycleService : ICycleService
         var stage = await _db.CycleStages.FirstOrDefaultAsync(s => s.CycleId == cycleId && s.StageNumber == stageNum);
         if (stage == null) return false;
 
+        if (stageNum == 2)
+        {
+            var unconfirmed = await _db.CostLines
+                .CountAsync(l => l.CycleId == cycleId && l.EntryStatus != "Confirmed");
+            var unmatchedProposals = await _db.Proposals
+                .CountAsync(p => p.Submission.CycleId == cycleId &&
+                                 (p.Status == ProposalStatus.Submitted || p.Status == ProposalStatus.UnderReview) &&
+                                 (p.ProposalMatch == null || p.ProposalMatch.Decision == "Returned"));
+            var missingJustification = await _db.CostLines
+                .CountAsync(l => l.CycleId == cycleId &&
+                                 l.IsCustom &&
+                                 !l.Adjustments.Any(a => !string.IsNullOrWhiteSpace(a.Justification)));
+
+            var blockers = new List<string>();
+            if (unconfirmed > 0) blockers.Add($"{unconfirmed} cost line(s) are unconfirmed");
+            if (unmatchedProposals > 0) blockers.Add($"{unmatchedProposals} submitted proposal(s) are unmatched");
+            if (missingJustification > 0) blockers.Add($"{missingJustification} custom line(s) lack justification");
+
+            if (blockers.Count > 0)
+                throw new InvalidOperationException($"Cannot close Stage 2: {string.Join("; ", blockers)}.");
+        }
+
         stage.Status = StageStatus.Closed;
         stage.CloseDate = DateTime.UtcNow;
 
@@ -287,29 +309,61 @@ public class CycleService : ICycleService
         var newCycle = await CreateCycleAsync(newCycleDto, userId);
 
         var prevLines = await _db.CostLines
+            .Include(l => l.TaxTreatment)
             .Where(l => l.CycleId == sourceCycleId)
             .ToListAsync();
 
+        var latestRates = await _db.FxRates
+            .Where(r => r.ToCurrency == "KES")
+            .OrderByDescending(r => r.RateDate)
+            .ToListAsync();
+        var rateByCurrency = latestRates
+            .GroupBy(r => r.FromCurrency.ToUpperInvariant())
+            .ToDictionary(g => g.Key, g => g.First().Rate);
+
         foreach (var old in prevLines)
         {
-            var baseCost = old.PricingBasis == PricingBasis.Fixed ? old.BaseCost : old.BaseCost * (1 + (newCycleDto.DefaultCpiPct / 100m));
-            var taxAmt = old.TaxAmount; // recalculate on tax treatment
+            // Only apply CPI to CPI-priced lines; Fixed and Contracted stay at prior-year base
+            var baseCost = old.PricingBasis == PricingBasis.CPI
+                ? Math.Round(old.BaseCost * (1m + (newCycleDto.DefaultCpiPct / 100m)), 2)
+                : old.BaseCost;
+
+            var taxRate = old.TaxTreatment?.Rate ?? 0m;
+            var taxAmt = Math.Round(baseCost * taxRate, 2);
             var total = baseCost + taxAmt;
-            var kes = total * old.FxRate;
+
+            decimal fxRate;
+            if (string.Equals(old.Currency, "KES", StringComparison.OrdinalIgnoreCase))
+            {
+                fxRate = 1m;
+            }
+            else if (rateByCurrency.TryGetValue(old.Currency.ToUpperInvariant(), out var dbRate))
+            {
+                fxRate = dbRate;
+            }
+            else
+            {
+                throw new InvalidOperationException($"No approved FX rate found in database for currency '{old.Currency}'.");
+            }
+
+            var kes = Math.Round(total * fxRate, 2);
 
             var newLine = new CostLine
             {
                 CycleId = newCycle.Id,
                 VendorServiceId = old.VendorServiceId,
                 PricingBasis = old.PricingBasis,
-                CpiPct = old.PricingBasis == PricingBasis.CPI ? newCycleDto.DefaultCpiPct : 0,
+                CpiPct = old.PricingBasis == PricingBasis.CPI ? newCycleDto.DefaultCpiPct : 0m,
+                PriorYearBaseNative = old.BaseCost,
+                ComputedBaseNative = baseCost,
                 BaseCost = baseCost,
                 TaxTreatmentId = old.TaxTreatmentId,
                 TaxAmount = taxAmt,
                 TotalCostInclTax = total,
                 Currency = old.Currency,
-                FxRate = old.FxRate,
+                FxRate = fxRate,
                 CostInKes = kes,
+                EntryStatus = "Unconfirmed",
                 FinanceStatus = FinanceValidationStatus.Pending,
                 EvidenceUrl = old.EvidenceUrl
             };

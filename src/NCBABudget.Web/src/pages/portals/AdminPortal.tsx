@@ -27,10 +27,10 @@ import {
   Search24Regular
 } from '@fluentui/react-icons'
 import PageHeader from '@/components/shared/PageHeader'
-import { identityService, UserProfileDto, DirectoryUserDto } from '@/services/identityService'
+import { identityService, DirectoryUserDto } from '@/services/identityService'
 
 export default function AdminPortal() {
-  const [users, setUsers] = useState<UserProfileDto[]>([])
+  const [users, setUsers] = useState<DirectoryUserDto[]>([])
   const [loadingUsers, setLoadingUsers] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [searchResults, setSearchResults] = useState<DirectoryUserDto[]>([])
@@ -54,65 +54,55 @@ export default function AdminPortal() {
           id: 1,
           entraObjectId: 'oid-head-cs',
           displayName: 'Head of Commercial Services',
-          email: 'head.cs@ncbagroup.com',
+          email: 'head.cs@ncba-test.local',
           jobTitle: 'Head of Commercial Services',
-          role: 'HeadOfCommercialServices',
-          roleLabel: 'Head of Commercial Services',
-          isActive: true
+          isActive: true,
+          activeRoles: [{ id: 1, userId: 1, userEmail: 'head.cs@ncba-test.local', userDisplayName: 'Head of Commercial Services', role: 'HeadOfCommercialServices', isActive: true, assignedBy: 'system', assignedAt: new Date().toISOString() }]
         },
         {
           id: 2,
           entraObjectId: 'oid-cs-1',
-          displayName: 'Commercial Officer 1',
-          email: 'cs.officer1@ncbagroup.com',
+          displayName: 'Commercial Services Officer 1',
+          email: 'preparer1@ncba-test.local',
           jobTitle: 'Senior Commercial Analyst',
-          role: 'CommercialServicesOfficer',
-          roleLabel: 'Commercial Services Officer',
-          isActive: true
+          isActive: true,
+          activeRoles: [{ id: 2, userId: 2, userEmail: 'preparer1@ncba-test.local', userDisplayName: 'Commercial Services Officer 1', role: 'CommercialServicesOfficer', isActive: true, assignedBy: 'head.cs@ncba-test.local', assignedAt: new Date().toISOString() }]
         },
         {
           id: 3,
           entraObjectId: 'oid-head-apps',
-          displayName: 'Kevin Njuguna',
-          email: 'kevin.njuguna@ncbagroup.com',
+          displayName: 'Applications Department Head',
+          email: 'head.apps@ncba-test.local',
           jobTitle: 'Head of Applications',
-          role: 'DepartmentHead',
-          roleLabel: 'Department Head',
-          departmentId: 1,
-          departmentName: 'Applications',
-          isActive: true
+          isActive: true,
+          activeRoles: [{ id: 3, userId: 3, userEmail: 'head.apps@ncba-test.local', userDisplayName: 'Applications Department Head', role: 'DepartmentHead', departmentId: 1, departmentName: 'Applications', isActive: true, assignedBy: 'system', assignedAt: new Date().toISOString() }]
         },
         {
           id: 4,
           entraObjectId: 'oid-rep-apps-1',
-          displayName: 'Applications Rep 1',
-          email: 'apps.rep1@ncbagroup.com',
+          displayName: 'Applications Representative',
+          email: 'delegate.apps@ncba-test.local',
           jobTitle: 'Lead Software Engineer',
-          role: 'DepartmentalRepresentative',
-          roleLabel: 'Departmental Representative',
-          departmentId: 1,
-          departmentName: 'Applications',
-          isActive: true
+          isActive: true,
+          activeRoles: [{ id: 4, userId: 4, userEmail: 'delegate.apps@ncba-test.local', userDisplayName: 'Applications Representative', role: 'DepartmentalRepresentative', departmentId: 1, departmentName: 'Applications', isActive: true, assignedBy: 'head.apps@ncba-test.local', assignedAt: new Date().toISOString() }]
         },
         {
           id: 5,
           entraObjectId: 'oid-group-dir',
-          displayName: 'Group Director Technology',
-          email: 'group.director@ncbagroup.com',
+          displayName: 'Group Director',
+          email: 'group.director@ncba-test.local',
           jobTitle: 'Group Director of IT & Ops',
-          role: 'GroupDirector',
-          roleLabel: 'Group Director',
-          isActive: true
+          isActive: true,
+          activeRoles: [{ id: 5, userId: 5, userEmail: 'group.director@ncba-test.local', userDisplayName: 'Group Director', role: 'GroupDirector', isActive: true, assignedBy: 'system', assignedAt: new Date().toISOString() }]
         },
         {
           id: 6,
           entraObjectId: 'oid-sys-admin',
           displayName: 'System Administrator',
-          email: 'sysadmin@ncbagroup.com',
+          email: 'sysadmin@ncba-test.local',
           jobTitle: 'Identity & Access Lead',
-          role: 'SystemAdministrator',
-          roleLabel: 'System Administrator',
-          isActive: true
+          isActive: true,
+          activeRoles: [{ id: 6, userId: 6, userEmail: 'sysadmin@ncba-test.local', userDisplayName: 'System Administrator', role: 'SystemAdministrator', isActive: true, assignedBy: 'system', assignedAt: new Date().toISOString() }]
         }
       ])
     } finally {
@@ -137,10 +127,13 @@ export default function AdminPortal() {
     } catch {
       setSearchResults([
         {
+          id: 10,
           entraObjectId: 'mock-dir-1',
-          displayName: 'Alice Wambui (Finance)',
-          email: 'alice.wambui@ncbagroup.com',
-          jobTitle: 'Finance Business Partner'
+          displayName: 'Test Candidate (Finance)',
+          email: 'candidate.finance@ncba-test.local',
+          jobTitle: 'Finance Business Partner',
+          isActive: true,
+          activeRoles: []
         }
       ])
     } finally {
@@ -153,10 +146,7 @@ export default function AdminPortal() {
     try {
       setErrorMsg(null)
       await identityService.adminAssignRole({
-        entraObjectId: selectedUser.entraObjectId,
-        displayName: selectedUser.displayName,
-        email: selectedUser.email,
-        jobTitle: selectedUser.jobTitle,
+        userId: selectedUser.id,
         role: selectedRole,
         departmentId: ['DepartmentHead', 'DepartmentalRepresentative'].includes(selectedRole) ? parseInt(selectedDeptId) : undefined
       })
@@ -305,7 +295,10 @@ export default function AdminPortal() {
                 </tr>
               </thead>
               <tbody>
-                {users.map(u => (
+                {users.map(u => {
+                  const primaryRole = u.activeRoles[0]?.role ?? 'Unassigned'
+                  const deptName = u.activeRoles.find(r => r.departmentName)?.departmentName
+                  return (
                   <tr key={u.id} style={{ borderBottom: '1px solid #EDEBE9' }}>
                     <td style={{ padding: '12px' }}>
                       <div style={{ fontWeight: 600, color: '#242424' }}>{u.displayName}</div>
@@ -316,15 +309,15 @@ export default function AdminPortal() {
                       <Badge
                         appearance="tint"
                         style={{
-                          backgroundColor: u.role === 'HeadOfCommercialServices' ? '#F4EBF7' : '#FAF9F8',
-                          color: u.role === 'HeadOfCommercialServices' ? '#742774' : '#242424'
+                          backgroundColor: primaryRole === 'HeadOfCommercialServices' ? '#F4EBF7' : '#FAF9F8',
+                          color: primaryRole === 'HeadOfCommercialServices' ? '#742774' : '#242424'
                         }}
                       >
-                        {u.roleLabel || u.role}
+                        {primaryRole}
                       </Badge>
                     </td>
                     <td style={{ padding: '12px', color: '#424242' }}>
-                      {u.departmentName ?? 'Enterprise (All Departments)'}
+                      {deptName ?? 'Enterprise (All Departments)'}
                     </td>
                     <td style={{ padding: '12px' }}>
                       <Badge appearance="tint" color={u.isActive ? 'success' : 'danger'}>
@@ -332,7 +325,8 @@ export default function AdminPortal() {
                       </Badge>
                     </td>
                   </tr>
-                ))}
+                  )
+                })}
               </tbody>
             </table>
           </div>

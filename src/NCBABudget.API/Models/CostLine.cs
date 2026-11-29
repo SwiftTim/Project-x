@@ -51,6 +51,27 @@ public class CostLine
     /// <summary>URL to supporting invoice / contract evidence document.</summary>
     public string? EvidenceUrl { get; set; }
 
+    /// <summary>Vendor data-entry confirmation status: Unconfirmed or Confirmed.</summary>
+    public string EntryStatus { get; set; } = "Unconfirmed";
+
+    /// <summary>Prior-year base cost in native currency (used for roll-forward reference).</summary>
+    public decimal? PriorYearBaseNative { get; set; }
+
+    /// <summary>System-computed base cost in native currency before custom override.</summary>
+    public decimal? ComputedBaseNative { get; set; }
+
+    /// <summary>True when a Commercial Services preparer entered a custom base cost.</summary>
+    public bool IsCustom { get; set; } = false;
+
+    /// <summary>True when this cost line originated from a department proposal.</summary>
+    public bool IsAddition { get; set; } = false;
+
+    /// <summary>True when price is locked (cannot be overridden with custom pricing).</summary>
+    public bool IsProtected { get; set; } = false;
+
+    /// <summary>Proposal ID that generated this cost line, if any.</summary>
+    public int? SourceProposalId { get; set; }
+
     // Navigation
     public BudgetCycle Cycle { get; set; } = null!;
     public VendorService VendorService { get; set; } = null!;
@@ -58,6 +79,7 @@ public class CostLine
     public ICollection<ScenarioLine> ScenarioLines { get; set; } = new List<ScenarioLine>();
     public ICollection<FinanceValidation> FinanceValidations { get; set; } = new List<FinanceValidation>();
     public ICollection<TaxQuery> TaxQueries { get; set; } = new List<TaxQuery>();
+    public ICollection<CostLineAdjustment> Adjustments { get; set; } = new List<CostLineAdjustment>();
 }
 
 /// <summary>Tax/withholding treatment lookup entry.</summary>
