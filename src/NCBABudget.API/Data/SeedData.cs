@@ -5,6 +5,106 @@ namespace NCBABudget.API.Data;
 
 public static class SeedData
 {
+    private static async Task EnsureSchemaUpdatesAsync(ApplicationDbContext db, ILogger logger)
+    {
+        await db.Database.EnsureCreatedAsync();
+
+        var sql = @"
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'ApplicationUsers')
+BEGIN
+    CREATE TABLE ApplicationUsers (
+        Id INT IDENTITY(1,1) PRIMARY KEY,
+        EntraObjectId NVARCHAR(100) NOT NULL,
+        Email NVARCHAR(200) NOT NULL,
+        DisplayName NVARCHAR(150) NOT NULL,
+        JobTitle NVARCHAR(150) NULL,
+        IsActive BIT NOT NULL DEFAULT 1,
+        CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE()
+    );
+    CREATE UNIQUE INDEX IX_ApplicationUsers_Email ON ApplicationUsers(Email);
+    CREATE UNIQUE INDEX IX_ApplicationUsers_EntraObjectId ON ApplicationUsers(EntraObjectId);
+END;
+
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'UserRoleAssignments')
+BEGIN
+    CREATE TABLE UserRoleAssignments (
+        Id INT IDENTITY(1,1) PRIMARY KEY,
+        UserId INT NOT NULL,
+        Role NVARCHAR(50) NOT NULL,
+        DepartmentId INT NULL,
+        CycleId INT NULL,
+        IsActive BIT NOT NULL DEFAULT 1,
+        AssignedBy NVARCHAR(150) NOT NULL,
+        AssignedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+        RevokedBy NVARCHAR(150) NULL,
+        RevokedAt DATETIME2 NULL,
+        Notes NVARCHAR(500) NULL,
+        CONSTRAINT FK_UserRoleAssignments_Users FOREIGN KEY (UserId) REFERENCES ApplicationUsers(Id) ON DELETE CASCADE,
+        CONSTRAINT FK_UserRoleAssignments_Departments FOREIGN KEY (DepartmentId) REFERENCES Departments(Id) ON DELETE SET NULL,
+        CONSTRAINT FK_UserRoleAssignments_Cycles FOREIGN KEY (CycleId) REFERENCES BudgetCycles(Id) ON DELETE SET NULL
+    );
+    CREATE INDEX IX_UserRoleAssignments_Lookup ON UserRoleAssignments(UserId, Role, DepartmentId, IsActive);
+END;
+
+IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('CostLines') AND name = 'EntryStatus')
+    ALTER TABLE CostLines ADD EntryStatus NVARCHAR(20) NOT NULL DEFAULT 'Unconfirmed';
+IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('CostLines') AND name = 'PriorYearBaseNative')
+    ALTER TABLE CostLines ADD PriorYearBaseNative DECIMAL(18,2) NULL;
+IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('CostLines') AND name = 'ComputedBaseNative')
+    ALTER TABLE CostLines ADD ComputedBaseNative DECIMAL(18,2) NULL;
+IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('CostLines') AND name = 'IsCustom')
+    ALTER TABLE CostLines ADD IsCustom BIT NOT NULL DEFAULT 0;
+IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('CostLines') AND name = 'IsAddition')
+    ALTER TABLE CostLines ADD IsAddition BIT NOT NULL DEFAULT 0;
+IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('CostLines') AND name = 'IsProtected')
+    ALTER TABLE CostLines ADD IsProtected BIT NOT NULL DEFAULT 0;
+IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('CostLines') AND name = 'SourceProposalId')
+    ALTER TABLE CostLines ADD SourceProposalId INT NULL;
+
+IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('Proposals') AND name = 'ReturnedReason')
+    ALTER TABLE Proposals ADD ReturnedReason NVARCHAR(1000) NULL;
+IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('Proposals') AND name = 'ReturnedBy')
+    ALTER TABLE Proposals ADD ReturnedBy NVARCHAR(200) NULL;
+IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('Proposals') AND name = 'ReturnedAt')
+    ALTER TABLE Proposals ADD ReturnedAt DATETIME2 NULL;
+
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'CostLineAdjustments')
+BEGIN
+    CREATE TABLE CostLineAdjustments (
+        Id INT IDENTITY(1,1) PRIMARY KEY,
+        CostLineId INT NOT NULL,
+        ComputedBaseNative DECIMAL(18,2) NOT NULL,
+        CustomBaseNative DECIMAL(18,2) NOT NULL,
+        FinalCostInKes DECIMAL(18,2) NOT NULL,
+        Justification NVARCHAR(1000) NOT NULL,
+        CreatedBy NVARCHAR(200) NOT NULL,
+        CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+        CONSTRAINT FK_CostLineAdjustments_CostLines FOREIGN KEY (CostLineId) REFERENCES CostLines(Id) ON DELETE CASCADE
+    );
+END;
+
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'ProposalMatches')
+BEGIN
+    CREATE TABLE ProposalMatches (
+        Id INT IDENTITY(1,1) PRIMARY KEY,
+        ProposalId INT NOT NULL,
+        Decision NVARCHAR(20) NOT NULL,
+        TargetVendorServiceId INT NULL,
+        CreatedCostLineId INT NULL,
+        Note NVARCHAR(1000) NULL,
+        DecidedBy NVARCHAR(200) NOT NULL,
+        DecidedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+        CONSTRAINT FK_ProposalMatches_Proposals FOREIGN KEY (ProposalId) REFERENCES Proposals(Id) ON DELETE CASCADE,
+        CONSTRAINT FK_ProposalMatches_VendorServices FOREIGN KEY (TargetVendorServiceId) REFERENCES VendorServices(Id) ON DELETE SET NULL,
+        CONSTRAINT FK_ProposalMatches_CostLines FOREIGN KEY (CreatedCostLineId) REFERENCES CostLines(Id) ON DELETE SET NULL,
+        CONSTRAINT UQ_ProposalMatches_Proposal UNIQUE (ProposalId)
+    );
+END;";
+
+        await db.Database.ExecuteSqlRawAsync(sql);
+        logger.LogInformation("Verified database schema updates (002_IdentityAndRbac & 003_EntryAndProposalMatch).");
+    }
+
     private record SeedRow(
         string SapNumber, string VendorName, string ServiceName, string MgmtLine,
         string Segment, string Owner, string Notes, string Country,
@@ -14,6 +114,8 @@ public static class SeedData
 
     public static async Task InitializeAsync(ApplicationDbContext db, ILogger logger)
     {
+        await EnsureSchemaUpdatesAsync(db, logger);
+
         if (await db.BudgetCycles.AnyAsync())
         {
             var existingDepts = await db.Departments.ToDictionaryAsync(d => d.Name, d => d, StringComparer.OrdinalIgnoreCase);
@@ -67,7 +169,7 @@ public static class SeedData
         {
             Name = "FY2027 OPEX Budget Cycle",
             Year = 2027,
-            Status = BudgetCycleStatus.Active,
+            Status = BudgetCycleStatus.Published,
             StartDate = new DateTime(2026, 10, 1),
             EndDate = new DateTime(2026, 12, 15),
             BaselineYear = 2026,
